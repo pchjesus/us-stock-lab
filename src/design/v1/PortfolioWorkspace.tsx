@@ -110,6 +110,15 @@ export function PortfolioWorkspace({view,accountControls,manageFirst=false}:{vie
  const total=data?.summary.total??0,mainMetrics=data?.metrics;
  const shares=[...rows].sort((x,y)=>y.value-x.value),cash=a?.cash??0;
  const pieces=[...shares.map((r,i)=>({symbol:r.symbol,value:r.value,weight:r.weight,color:palette[i%palette.length]})),{symbol:'cash',value:cash,weight:total?cash/total*100:0,color:'#D4DDE9'}];
+ // Compact portfolio overview: top four holdings, cash and a precisely aggregated remainder.
+ // Analysis remains the only place with category drill-down, HHI and allocation experiments.
+ const topForOverview=shares.slice(0,4),rest=shares.slice(4),restValue=rest.reduce((s,r)=>s+r.value,0);
+ const overviewPieces=[
+  ...topForOverview.map((r,i)=>({symbol:r.symbol,value:r.value,weight:total?r.value/total*100:0,color:palette[i%palette.length]})),
+  ...(restValue>0?[{symbol:'기타 '+rest.length+'종목',value:restValue,weight:total?restValue/total*100:0,color:'#9CACC5'}]:[]),
+  {symbol:'cash',value:cash,weight:total?cash/total*100:0,color:'#D4DDE9'}
+ ];
+
 
  const holdingsPanel=(<>   <section className="pw-section pw-holdings" aria-label="보유 종목">
     <div className="pw-section-heading"><div><span className="pw-kicker">POSITIONS</span><h2>보유 종목 <span className="pw-section-count">{rows.length}</span></h2><p>합성 평가액과 손익을 기준으로 확인해.</p></div><a href="#market">+ 종목 탐색</a></div>
@@ -133,6 +142,26 @@ export function PortfolioWorkspace({view,accountControls,manageFirst=false}:{vie
     !a?<section className="pw-loading" role="status">가상계좌를 불러오는 중이야.</section>:
     problem||!data?<section className="pw-error" role="alert"><strong>평가 데이터를 확인할 수 없어.</strong><p>{problem}</p><button onClick={()=>void view.refresh()}>다시 조회</button></section>:<>
      <JourneyAccountContext variant="portfolio" total={total} cash={cash} positions={rows.length} unrealized={data.summary.unrealized} source={view.userId?'서버':'로컬'}/>
+
+     <section className="pw-section journey-quick-allocation" aria-label="내 자산 비중 한눈에">
+      <div className="pw-section-heading journey-quick-title">
+       <div><span className="pw-kicker">ALLOCATION SNAPSHOT</span><h2>내 자산 비중 한눈에</h2><p>보유 종목과 현금의 현재 평가 비중을 빠르게 확인해.</p></div>
+       <a href="#portfolio/analysis">자세한 구성 분석 ↗</a>
+      </div>
+      <div className="journey-quick-allocation-body">
+       <div className="journey-quick-ring-and-legend">
+        <AssetRing items={overviewPieces} total={total}/>
+        <div className="pw-legend journey-quick-legend">
+         {overviewPieces.filter(x=>x.value>0).map(x=><div key={x.symbol}><span style={{background:x.color}}/><strong>{x.symbol==='cash'?'현금':x.symbol}</strong><small>{fmtPct(x.weight)}</small></div>)}
+        </div>
+       </div>
+       <div className="journey-quick-leaders" aria-label="상위 보유 종목 비중">
+        <div className="journey-quick-subheading"><strong>상위 보유 종목</strong><small>현금 포함 총자산 대비</small></div>
+        {shares.length?<MiniBars rows={shares.slice(0,3)} max={shares[0].value}/>:<div className="pw-empty">현재는 현금만 보유하고 있어. <a href="#market">종목 찾아보기 ↗</a></div>}
+       </div>
+      </div>
+      <p className="pw-caption">현재 합성 시세를 이용한 구성 요약이야. ETF 내부 종목은 분해하지 않았고, 비중 변경·집중도 지표는 분석실에서 확인할 수 있어.</p>
+     </section>
      <div className="journey-portfolio-workbar"><div><strong>보유 자산 관리</strong><small>합성 현재가 기준 · 평가손익과 현금잔고 확인</small></div><div><a href="#market">+ 기업·ETF 찾기</a><a href="#portfolio/analysis">비중·위험 분석 ↗</a></div></div>
      {holdingsPanel}
      <div className="journey-portfolio-bottom"><History account={a} format={format}/>

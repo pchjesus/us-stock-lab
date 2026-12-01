@@ -9,7 +9,7 @@ const doc=JSON.stringify({version:1,generation:'pw-v2-fixture',trades:[
  {id:'p-msft',symbol:'MSFT',side:'buy',quantity:3,price:prices.MSFT,time:'2026-10-27T14:02:00Z'},
  {id:'p-sell',symbol:'AAPL',side:'sell',quantity:2,price:prices.AAPL,time:'2026-10-27T14:03:00Z'}
 ]});
-const base='/?ui=v1&portfolioLab=1#portfolio';
+const base='/?portfolioLab=1#portfolio';
 function holdings(){
  return (JSON.parse(doc) as {trades:{id:string;symbol:string;side:'buy'|'sell';quantity:number;price:number;time:string}[]}).trades.reduce((a,t)=>applyTrade(a,t),emptyAccount());
 }
@@ -17,13 +17,13 @@ test('portfolio v2 is opt-in, original approved default and market and detail st
  await page.goto('/#portfolio');
  await expect(page.locator('.portfolio-workspace-v2')).toHaveCount(0);
  await expect(page.locator('.v1-portfolio-page')).toBeVisible();
- await page.goto('/?portfolioLab=1#portfolio');
+ await page.goto('/?ui=v1#portfolio');
  await expect(page.locator('.portfolio-workspace-v2')).toHaveCount(0);
  await page.goto(base);
  await expect(page.locator('.portfolio-workspace-v2')).toBeVisible();
- await page.goto('/?ui=v1&portfolioLab=1#market');
+ await page.goto('/?portfolioLab=1#market');
  await expect(page.locator('.market-v3')).toBeVisible();
- await page.goto('/?ui=v1&portfolioLab=1#stock/AAPL');
+ await page.goto('/?portfolioLab=1#stock/AAPL');
  await expect(page.locator('.stock-workspace-v3')).toBeVisible();
 });
 test('asset summary, signed gain, 100% allocation and concentration derive from trading domain',async({page})=>{

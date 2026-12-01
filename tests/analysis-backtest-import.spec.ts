@@ -34,7 +34,8 @@ test('new analysis route is opt-in, previous analysis and approved portfolio rem
  await page.goto('/#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'포트폴리오 분석실'})).toBeVisible();
  await page.goto(base+'#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toBeVisible();
- await expect(page.locator('.aw-distribution')).toBeVisible();
+ await expect(page.getByRole('region',{name:'분석 가능한 보유 종목 없음'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'비중 변경 시뮬레이션'})).toHaveCount(0);
  await page.goto(base+'#portfolio');await expect(page.locator('.portfolio-workspace-v2')).toBeVisible();
  await page.goto('/#market');await expect(page.locator('.market-v3')).toBeVisible();
 });
@@ -42,9 +43,9 @@ test('current allocation and HHI correctly derive from actual local synthetic ac
  await seed(page);
  await page.goto(base+'#portfolio/analysis');
  const v=valuation(accountFromFixture(),prices);const usd=(c:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
- await expect(page.locator('.aw-primary')).toContainText(usd(v.total));
- await expect(page.locator('.aw-hero-metrics')).toContainText(usd(v.value));
- await expect(page.locator('.aw-hero-metrics')).toContainText(usd(v.realized));
+ await expect(page.getByRole('region',{name:'분석 대상 계좌'})).toContainText(usd(v.total));
+ await expect(page.getByRole('region',{name:'분석 대상 계좌'})).toContainText('3개');
+ await expect(page.getByRole('region',{name:'분석 대상 계좌'})).toContainText(usd(accountFromFixture().cash));
  const allocation=page.getByRole('region',{name:'자산 구성 분석'});
  await expect(allocation.getByRole('img',{name:/자산 구성/})).toHaveAttribute('aria-label',/현금/);
  await expect(allocation.locator('.aw-bar-item')).toHaveCount(4);
@@ -118,9 +119,41 @@ test('analysis CSV studies external histories separately and leaves simulated ac
  await expect(panel).toBeVisible();
  await page.getByLabel('과거 평가액 CSV').setInputFiles({name:'study.csv',mimeType:'text/csv',buffer:Buffer.from('date,currency,source,value,flow,benchmark_return,risk_free_return\n2023-01-01,USD,synthetic,1000,0,,\n2024-01-01,USD,synthetic,1100,0,0.08,0.03\n2024-12-31,USD,synthetic,1045,0,-0.02,0.03')});
  await expect(panel).toContainText('4.50%');
- await expect(page.locator('.aw-primary')).toBeVisible();
+ await expect(page.getByRole('region',{name:'분석 대상 계좌'})).toBeVisible();
  expect(await page.evaluate(key=>localStorage.getItem(key),accountKey)).toBe(fixture);
 });
+
+test('analysis title uses a content div and is never restyled as the app market header at any breakpoint',async({page})=>{
+ for(const width of [320,390,768,1024,1440]){
+  await page.setViewportSize({width,height:950});
+  await page.goto(base+'#portfolio/analysis');
+  const heading=page.locator('.portfolio-analysis-v2>.aw-header');
+  await expect(heading).toBeVisible();
+  await expect(heading.getByRole('heading',{name:'숫자로 읽는 내 포트폴리오'})).toBeVisible();
+  expect(await heading.evaluate(el=>el.tagName)).toBe('DIV');
+  const style=await heading.evaluate(el=>{
+   const s=getComputedStyle(el);
+   return {display:s.display,position:s.position,background:s.backgroundColor,border:s.borderBottomWidth,grid:s.gridTemplateColumns};
+  });
+  expect(style.display).toBe('flex');
+  expect(style.position).not.toBe('fixed');
+  expect(style.background).toBe('rgba(0, 0, 0, 0)');
+  expect(style.border).toBe('0px');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'header overflow at '+width).toBeLessThanOrEqual(0);
+ }
+});
+test('cash-only account removes meaningless allocation controls and prioritizes a helpful next action',async({page})=>{
+ await page.goto(base+'#portfolio/analysis');
+ await expect(page.getByRole('region',{name:'분석 대상 계좌'})).toContainText('$100,000.00');
+ const empty=page.getByRole('region',{name:'분석 가능한 보유 종목 없음'});
+ await expect(empty.getByRole('heading',{name:/보유 종목이 생기면/})).toBeVisible();
+ await expect(empty.getByRole('link',{name:/가상 종목 둘러보기/})).toHaveAttribute('href','#market');
+ await expect(empty.getByRole('link',{name:/직접 비중을 정해 백테스팅/})).toHaveAttribute('href','#backtest');
+ await expect(page.locator('.aw-risk-stats')).toHaveCount(0);
+ await expect(page.locator('.aw-weights')).toHaveCount(0);
+ await expect(page.getByLabel('과거 평가액 CSV')).toBeVisible();
+});
+
 test('viewport and keyboard at 320–1440px; capture analysis, scenario and backtest import screens',async({page},info)=>{
  test.setTimeout(120000);
  mkdirSync('work/analysis-v2/captures',{recursive:true});

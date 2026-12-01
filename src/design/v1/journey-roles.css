@@ -196,3 +196,86 @@
  .ui-foundation.ui-v1 .journey-home-market .home-index-title{display:flex;}
  .ui-foundation.ui-v1 .journey-home-market .home-index-value{font-size:18px;}
 }
+
+
+/* Portfolio visual snapshot (approved direction): overview here, interaction and HHI in analysis. */
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation{
+ margin:0 0 15px;
+ padding:19px 22px;
+ border:1px solid #dce6f2;
+ background:linear-gradient(120deg,#ffffff 56%,#f7faff 100%);
+ border-radius:17px;
+ min-width:0;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-title{margin-bottom:9px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-title h2{font-size:20px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation-body{
+ display:grid;
+ grid-template-columns:minmax(0,1.17fr) minmax(0,.83fr);
+ align-items:center;
+ min-width:0;
+ gap:12px 21px;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend{
+ display:grid;
+ grid-template-columns:minmax(116px,170px) minmax(0,1fr);
+ gap:12px;
+ align-items:center;
+ min-width:0;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend .pw-ring-wrap{max-width:180px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend .pw-ring{width:min(100%,166px);height:auto;max-width:166px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend{
+ max-height:190px;
+ overflow:auto;
+ gap:9px;
+ padding:5px 3px;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend>div{gap:7px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend strong{
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+ font-size:12px;color:#3d5477;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend small{font-size:12px;white-space:nowrap;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-leaders{
+ border-left:1px solid #e4ebf4;
+ padding:3px 0 3px 22px;
+ min-width:0;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-subheading{
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:4px 12px;margin-bottom:13px;
+}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-subheading strong{font-size:13px;color:#314b72;font-weight:800;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-subheading small{font-size:10px;color:#8294ab;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-leaders .pw-mini-bars{gap:9px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-leaders .pw-mini-row{padding:3px 0;min-height:36px;}
+.ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation>.pw-caption{
+ margin:13px 0 0;
+ border-top:1px solid #e7eef6;
+ padding-top:10px;
+ font-size:11px;
+ line-height:1.6;
+ color:#8394a9;
+}
+@media(max-width:1120px){
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation-body{grid-template-columns:minmax(0,1fr);}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-leaders{border-left:0;border-top:1px solid #e5ecf4;padding:12px 0 0;}
+}
+@media(max-width:650px){
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation{padding:16px 14px;}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend{grid-template-columns:minmax(115px,145px) minmax(0,1fr);gap:8px;}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend .pw-ring{max-width:145px;}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend strong,
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend small{font-size:11px;}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation>.pw-caption{font-size:10px;}
+}
+@media(max-width:350px){
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend{grid-template-columns:minmax(0,1fr);}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-ring-and-legend .pw-ring-wrap{margin:auto;}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;gap:6px;}
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-legend>div{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+}
+@media(prefers-reduced-motion:reduce){
+ .ui-foundation.ui-v1 .journey-portfolio .journey-quick-allocation :is(.pw-ring,.pw-mini-track>span){animation:none!important;transition:none!important;}
+}

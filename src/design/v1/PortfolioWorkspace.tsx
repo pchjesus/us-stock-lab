@@ -136,11 +136,11 @@ export function PortfolioWorkspace({view,accountControls,manageFirst=false}:{vie
      <div className="journey-portfolio-workbar"><div><strong>보유 자산 관리</strong><small>합성 현재가 기준 · 평가손익과 현금잔고 확인</small></div><div><a href="#market">+ 기업·ETF 찾기</a><a href="#portfolio/analysis">비중·위험 분석 ↗</a></div></div>
      {holdingsPanel}
      <div className="journey-portfolio-bottom"><History account={a} format={format}/>
-      <aside className="journey-portfolio-assist journey-surface" aria-label="포트폴리오 작업 안내"><span className="pw-kicker">NEXT ACTION</span><h2>투자 결과를 더 살펴보고 싶다면</h2>
+      <section className="journey-portfolio-assist journey-surface" aria-label="포트폴리오 작업 안내"><span className="pw-kicker">NEXT ACTION</span><h2>투자 결과를 더 살펴보고 싶다면</h2>
        <a href="#portfolio/analysis">현재 구성·집중도 분석 <span>↗</span></a>
        <a href="#backtest">내 포트폴리오로 백테스팅 <span>↗</span></a>
        <p>기간별 실제 수익률·샤프·MDD는 현재 계좌 이력으로 계산하지 않아. 별도 CSV 분석실에서 제공해.</p>
-      </aside>
+      </section>
      </div>
      <div className="pw-settings-foot"><LocalReset view={view}/><p>원래 가상계좌·현금원장·주문 데이터는 화면 탐색이나 보기 설정으로 변경되지 않아. 원화는 합성 환율 표시만 지원해.</p></div>
     </>}

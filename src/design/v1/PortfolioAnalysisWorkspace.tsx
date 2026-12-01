@@ -28,7 +28,7 @@ function BarList({parts}:{parts:Piece[]}){
   {parts.filter(p=>p.weight>0).map(p=><div key={p.id} className="aw-bar-item"><div><span className="aw-dot" style={{background:p.color}}/><strong>{p.label}</strong><span>{percent(p.weight)}</span></div><div className="aw-track"><span style={{width:Math.min(100,p.weight)+'%',background:p.color}}/></div></div>)}
  </div>;
 }
-function Distribution({rows,metrics,total}:{rows:AnalysisRow[];metrics:AllocationMetrics;total:number}){
+export function Distribution({rows,metrics,total}:{rows:AnalysisRow[];metrics:AllocationMetrics;total:number}){
  const [group,setGroup]=useState<Group>('holdings');
  const pieces=useMemo(()=>compose(rows,metrics.weights,group),[rows,metrics,group]);
  return <section className="aw-panel aw-distribution" aria-label="자산 구성 분석">
@@ -39,7 +39,7 @@ function Distribution({rows,metrics,total}:{rows:AnalysisRow[];metrics:Allocatio
  <p className="aw-caption">업종은 앱에 등록된 분류를 사용해. ETF 내부 보유종목·중복 기업·실제 산업별 노출은 검증하지 않았으므로 계산하지 않아.</p>
  </section>;
 }
-function Concentration({metrics,hasPositions}:{metrics:AllocationMetrics;hasPositions:boolean}){
+export function Concentration({metrics,hasPositions}:{metrics:AllocationMetrics;hasPositions:boolean}){
  return <section className="aw-panel aw-concentration" aria-label="포트폴리오 집중도"><div className="aw-panel-title"><div><span className="aw-eyebrow">02 / CONCENTRATION</span><h2>특정 종목에 얼마나 집중됐을까?</h2><p>현재 비중으로 계산한 분산 정도야.</p></div></div>
  <div className="aw-risk-stats"><div><span>가장 큰 종목</span><strong>{percent(metrics.largest)}</strong><small>전체 자산 대비</small></div><div><span>상위 3종목 합계</span><strong>{percent(metrics.topThree)}</strong><small>전체 자산 대비</small></div><div><span>집중도 HHI</span><strong>{metrics.hhi===null?'미제공':metrics.hhi.toFixed(0)}</strong><small>보유 종목 비중 기준</small></div><div><span>투자 중 비중</span><strong>{hasPositions?percent(metrics.investedWeight):'0.00%'}</strong><small>현금 제외</small></div></div>
  <details><summary>HHI 해설과 해석 주의사항</summary><p>HHI는 보유 종목의 투자금 비중(%)을 각각 제곱해서 합한 값이야. 종목 하나만 보유하면 10,000이 되며, 낮아질수록 종목별 금액이 고르게 나뉘어 있어.</p><p>현금은 HHI 계산에서 제외하고, ETF 안의 중복 기업·섹터·시장 전체 변동성은 반영하지 않아. HHI 하나만으로 적정 투자 여부를 판단할 수 없어.</p></details></section>;
@@ -47,7 +47,7 @@ function Concentration({metrics,hasPositions}:{metrics:AllocationMetrics;hasPosi
 function BarComposition({parts}:{parts:Piece[]}){
  return <><div className="aw-composition-strip" role="img" aria-label={parts.map(p=>p.label+' '+percent(p.weight)).join(', ')}>{parts.filter(p=>p.weight>0).map(p=><span key={p.id} style={{width:p.weight+'%',background:p.color}}/>)}</div><div className="aw-composition-legend">{parts.filter(p=>p.weight>0).map(p=><span key={p.id}><i style={{background:p.color}}/>{p.label} {percent(p.weight)}</span>)}</div></>;
 }
-function Sandbox({rows,metrics,modeKey}:{rows:AnalysisRow[];metrics:AllocationMetrics;modeKey:string}){
+export function Sandbox({rows,metrics,modeKey}:{rows:AnalysisRow[];metrics:AllocationMetrics;modeKey:string}){
  const [text,setText]=useState<string[]>(()=>initialBasisPoints(rows.map(r=>r.value)).map(n=>(n/100).toFixed(2)));
  const [compared,setCompared]=useState<number[]|null>(null);
  const [active,setActive]=useState<'original'|'equal'|'custom'>('original');

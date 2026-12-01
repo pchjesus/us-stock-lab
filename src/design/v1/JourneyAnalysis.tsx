@@ -26,7 +26,7 @@ export function JourneyAnalysis({view,manual=false}:{view:AccountView;manual?:bo
   event.preventDefault();setTool(tabs[next].id);
   const buttons=event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');buttons[next]?.focus();
  }
- return <div className="journey-analysis" aria-label="전략 검증 분석실">
+ return <div className="portfolio-analysis-v2 journey-analysis" aria-label="전략 검증 분석실">
   <div className="journey-page-head"><div><a className="journey-back" href="#portfolio">← 보유 종목으로 돌아가기</a><span className="journey-eyebrow">PORTFOLIO ANALYSIS</span><h1>내 투자를 분석하고 실험하기</h1><p>계좌의 현재 구성부터 검토하고, 다른 비중을 가정해 결과를 비교해 봐.</p></div><a className="journey-main-link" href="#backtest">백테스팅 열기 ↗</a></div>
   {manual&&<p className="journey-state journey-attention">현재 수기 계좌 모드야. 이 분석실에는 별도 합성 계좌만 표시하며 수기 기록과 섞지 않아.</p>}
   {view.error?<section className="journey-state" role="alert">{view.error} <button onClick={()=>void view.refresh()}>다시 조회</button></section>:

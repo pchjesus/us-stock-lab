@@ -89,3 +89,15 @@
 디자인 깎기. (2026, November 11). *UI 레이아웃·앱 첫 사용 경험 레퍼런스 아틀라스 v0.1* [연구 노트]. GitHub. https://github.com/pchjesus/design-kkakgi/blob/main/references/UI_LAYOUT_FIRST_USE_ATLAS_v0.1_20261111.md
 
 디자인 깎기. (2026, November 13). *데이터 시각화·검색 경험 연구 아틀라스 v0.1* [연구 노트]. GitHub. https://github.com/pchjesus/design-kkakgi/blob/main/references/UI_DATA_VISUALIZATION_SEARCH_ATLAS_v0.1_20261113.md
+
+
+## 8. 실물 화면 캡처에 따른 추가 수정
+
+최초 PC/모바일 자동검증에서 기능 테스트는 통과해도 **레이아웃이 정상이 아닐 수 있음을 확인**했다. GitHub Actions 스크린샷(PC 1440, 모바일 390)을 별도 열람해 발견한 문제:
+
+1. 홈의 보조 작업 패널과 포트폴리오 보조 링크 패널에 HTML `aside`를 사용해 앱 메인 사이드바용 전역 CSS(`aside { position:fixed }`)를 상속, 화면을 덮는 문제. 해당 래퍼를 `section`으로 교체하고 고정 위치·실제 좌표를 검사.
+2. 분석실 v2에서 기존 구성 링/집중도 시각화의 스타일 네임스페이스를 새 루트가 상속하지 않아 원형 그래프가 과도하게 커지고 숫자가 비정상 배치되는 문제. 검증된 `portfolio-analysis-v2` 스타일 범위를 새 분석실 루트에 적용하고 SVG 실제 폭 210px 이하 및 분포/집중도 그리드 규칙 검증 추가.
+3. 모바일(390px) 홈 시장 지수 3열 카드에서 `5,840.20`처럼 긴 숫자가 한 글자씩 세로 줄바꿈되는 문제. 650px 이하에서는 개별 지수 **전체 폭 행**으로 전환하여 숫자가 수평으로 표시되도록 처리.
+4. 모바일 포트폴리오에서 기본 목록형 표의 좌우 스크롤이 주요 정보를 가리는 문제. `manageFirst` UI에서만 저장된 사용자 보기 선호가 없다면 모바일 기본 카드형으로 표시. 명시적으로 목록을 선택하면 로컬 보기 설정을 유지. 기존 포트폴리오 v2 동작은 변경하지 않음.
+
+위 회귀는 `tests/journey-roles.spec.ts`에 보강. 기능/정적 빌드 PASS뿐 아니라 실제 시각 캡처를 반드시 확인한 이후 배포 및 사용자 승인.

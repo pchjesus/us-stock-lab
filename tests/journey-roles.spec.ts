@@ -13,14 +13,15 @@ const base='/?journeyLab=1';
 function acct(){return (JSON.parse(seed) as {trades:Parameters<typeof applyTrade>[1][]}).trades.reduce(applyTrade,emptyAccount());}
 function install(page:any){return page.addInitScript(({key,raw}:{key:string;raw:string})=>localStorage.setItem(key,raw),{key:accountKey,raw:seed});}
 
-test('the new journey is isolated from approved operational defaults',async({page})=>{
- await page.goto('/#home');await expect(page.locator('.home-dashboard')).toBeVisible();await expect(page.locator('.journey-home')).toHaveCount(0);
- await page.goto('/#portfolio');await expect(page.locator('.journey-portfolio')).toHaveCount(0);
- await page.goto('/#portfolio/analysis');await expect(page.locator('.journey-analysis')).toHaveCount(0);
+test('approved journey is the production default while explicit comparison mode remains available',async({page})=>{
+ await page.goto('/#home');await expect(page.locator('.journey-home')).toBeVisible();
+ await page.goto('/#portfolio');await expect(page.locator('.journey-portfolio')).toBeVisible();
+ await page.goto('/#portfolio/analysis');await expect(page.locator('.journey-analysis')).toBeVisible();
  await page.goto(base+'#home');await expect(page.locator('.journey-home')).toBeVisible();
- await page.goto(base+'#portfolio');await expect(page.locator('.journey-portfolio')).toBeVisible();
- await page.goto(base+'#portfolio/analysis');await expect(page.locator('.journey-analysis')).toBeVisible();
- await page.goto('/?portfolioLab=1&analysisLab=1#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toBeVisible();
+ await page.goto('/?journeyLab=0#home');await expect(page.locator('.home-dashboard')).toBeVisible();
+ await page.goto('/?journeyLab=0#portfolio');await expect(page.locator('.journey-portfolio')).toHaveCount(0);
+ await page.goto('/?journeyLab=0#portfolio/analysis');await expect(page.locator('.journey-analysis')).toHaveCount(0);
+ await page.goto('/?journeyLab=0&portfolioLab=1&analysisLab=1#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toBeVisible();
  await page.goto('/?journeyLab=1&ui=legacy#portfolio/analysis');await expect(page.locator('.journey-analysis')).toHaveCount(0);
 });
 
@@ -103,6 +104,45 @@ test('cash-only route shows relevant next step, never imaginary portfolio risk',
  await expect(page.locator('.aw-risk-stats')).toHaveCount(0);
  await page.getByRole('tab',{name:/성과 데이터 검증/}).click();await expect(page.getByLabel('과거 평가액 CSV')).toBeVisible();
  await page.goto(base+'#backtest');await expect(page.getByRole('button',{name:'내 포트폴리오 가져오기'}).first()).toBeVisible();
+});
+
+test('portfolio shows a compact ring and top-holdings bars while deep analysis retains all controls',async({page})=>{
+ await install(page);
+ const a=acct(),v=valuation(a,prices);
+ const expectedCashPct=(a.cash/v.total*100).toFixed(2)+'%';
+ const expectedInvested=((v.total-a.cash)/v.total*100).toFixed(2)+'%';
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:940});
+  await page.goto('/#portfolio');
+  const snapshot=page.getByRole('region',{name:'내 자산 비중 한눈에'});
+  await expect(snapshot).toBeVisible();
+  await expect(snapshot.getByRole('heading',{name:'내 자산 비중 한눈에'})).toBeVisible();
+  const donut=snapshot.getByRole('img',{name:/종목과 현금 구성/});
+  await expect(donut).toHaveAttribute('aria-label',new RegExp('현금 '+expectedCashPct.replace('.','\\.')));
+  await expect(snapshot.locator('.pw-ring-center-number')).toContainText(expectedInvested);
+  await expect(snapshot.locator('.journey-quick-legend')).toContainText('AAPL');
+  await expect(snapshot.locator('.journey-quick-legend')).toContainText('VOO');
+  await expect(snapshot.locator('.journey-quick-leaders .pw-mini-row')).toHaveCount(3);
+  await expect(snapshot).toContainText('ETF 내부 종목');
+  await expect(page.locator('.journey-portfolio .pw-concentration')).toHaveCount(0);
+  await expect(page.locator('.journey-portfolio .pw-dashboard-row')).toHaveCount(0);
+  const box=await snapshot.boundingBox();
+  expect(box?.width).toBeGreaterThan(160);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'portfolio overflow at '+width).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(key=>localStorage.getItem(key),accountKey)).toBe(seed);
+ }
+ await page.getByRole('region',{name:'내 자산 비중 한눈에'}).getByRole('link',{name:'자세한 구성 분석 ↗'}).click();
+ await expect(page).toHaveURL(/#portfolio\/analysis$/);
+ await expect(page.getByRole('tab',{name:/비중 변경 실험/})).toBeVisible();
+ await expect(page.getByRole('region',{name:'자산 구성 분석'})).toBeVisible();
+});
+test('100% cash portfolio still has an accurate visible allocation ring and no fictitious holdings',async({page})=>{
+ await page.goto('/#portfolio');
+ const snapshot=page.getByRole('region',{name:'내 자산 비중 한눈에'});
+ await expect(snapshot.getByRole('img',{name:/현금 100\.00%/})).toBeVisible();
+ await expect(snapshot.locator('.pw-ring-center-number')).toContainText('0.00%');
+ await expect(snapshot).toContainText('현재는 현금만 보유');
+ await expect(snapshot.locator('.pw-mini-row')).toHaveCount(0);
 });
 
 test('currency switch applies same values and actual status disclosure across all screens',async({page})=>{

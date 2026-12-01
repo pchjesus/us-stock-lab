@@ -22,7 +22,7 @@ export function JourneyHome({account,manual,market,watchCount,watchRows}:{
     <HomeMarketSummary view={market}/>
     <div className="journey-home-market-tools"><a href="#market">기업·ETF 탐색 <span aria-hidden="true">↗</span></a><a href="#calendar">경제 일정 보기 <span aria-hidden="true">↗</span></a></div>
    </section>
-   <aside className="journey-surface journey-home-next" aria-label="다음 활동 선택">
+   <section className="journey-surface journey-home-next" aria-label="다음 활동 선택">
     <div className="journey-section-head"><div><span className="journey-eyebrow">02 · NEXT STEP</span><h2>어디서 이어갈까?</h2><p>필요한 작업으로 바로 이동해.</p></div></div>
     <div className="journey-next-actions">
      <a href="#portfolio"><span className="journey-action-no">01</span><span><strong>내 보유 종목 관리</strong><small>잔고·손익·거래 내역</small></span><span aria-hidden="true">↗</span></a>
@@ -30,7 +30,7 @@ export function JourneyHome({account,manual,market,watchCount,watchRows}:{
      <a href="#backtest"><span className="journey-action-no">03</span><span><strong>백테스팅 연습</strong><small>내 포트폴리오 또는 새 가정</small></span><span aria-hidden="true">↗</span></a>
     </div>
     <div className="journey-home-event"><ImportantBanner view={market}/></div>
-   </aside>
+   </section>
   </div>
   <section className="journey-home-account" aria-label="계좌 한눈에">
    {account.error?<div className="journey-state" role="alert">{account.error} <button onClick={()=>void account.refresh()}>계좌 다시 조회</button></div>:

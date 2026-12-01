@@ -10,7 +10,7 @@ const fixture=JSON.stringify({version:1,generation:'analysis-ui-v2',trades:[
  {id:'voo-v2',symbol:'VOO',side:'buy',quantity:5,price:prices.VOO,time:'2026-11-01T02:00:00Z'},
  {id:'schd-v2',symbol:'SCHD',side:'buy',quantity:12,price:prices.SCHD,time:'2026-11-01T03:00:00Z'}
 ]});
-const base='/?portfolioLab=1&analysisLab=1&backtestImport=1';
+const base='/?journeyLab=0&portfolioLab=1&analysisLab=1&backtestImport=1';
 function accountFromFixture(){return (JSON.parse(fixture) as {trades:Parameters<typeof applyTrade>[1][]}).trades.reduce(applyTrade,emptyAccount());}
 function seed(page:any){return page.addInitScript(({key,raw}:{key:string;raw:string})=>localStorage.setItem(key,raw),{key:accountKey,raw:fixture});}
 test('pure portfolio preset imports exact current weights and total but never reproduces trades',()=>{
@@ -31,7 +31,7 @@ test('pure portfolio preset imports exact current weights and total but never re
  expect(()=>importPortfolioPreset({...view,loaded:{account:emptyAccount(),token:null}})).toThrow('현금만 보유');
 });
 test('new analysis route is opt-in, previous analysis and approved portfolio remain unchanged',async({page})=>{
- await page.goto('/#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toHaveCount(0);
+ await page.goto('/?journeyLab=0#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'포트폴리오 분석실'})).toBeVisible();
  await page.goto(base+'#portfolio/analysis');await expect(page.locator('.portfolio-analysis-v2')).toBeVisible();
  await expect(page.getByRole('region',{name:'분석 가능한 보유 종목 없음'})).toBeVisible();

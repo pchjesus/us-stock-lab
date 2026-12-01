@@ -39,7 +39,7 @@ test('three pages visibly fulfill distinct tasks instead of repeating first-fold
  await expect(page).toHaveURL(/#portfolio$/);
  const portfolio=page.locator('.journey-portfolio');
  await expect(portfolio.getByRole('heading',{name:'내 포트폴리오'})).toBeVisible();
- await expect(portfolio.getByRole('region',{name:'보유 종목'})).toBeVisible();
+ await expect(portfolio.getByRole('region',{name:'보유 종목',exact:true})).toBeVisible();
  await expect(portfolio.locator('.pw-holdings-table tbody tr')).toHaveCount(3);
  await expect(portfolio.locator('.pw-history .pw-trade')).toHaveCount(4);
  await expect(portfolio.locator('.pw-net-worth')).toHaveCount(0);

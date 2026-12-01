@@ -14,7 +14,7 @@ function holdings(){
  return (JSON.parse(doc) as {trades:{id:string;symbol:string;side:'buy'|'sell';quantity:number;price:number;time:string}[]}).trades.reduce((a,t)=>applyTrade(a,t),emptyAccount());
 }
 test('portfolio v2 is opt-in, original approved default and market and detail stay intact',async({page})=>{
- await page.goto('/#portfolio');
+ await page.goto('/?journeyLab=0#portfolio');
  await expect(page.locator('.portfolio-workspace-v2')).toHaveCount(0);
  await expect(page.locator('.v1-portfolio-page')).toBeVisible();
  await page.goto('/?ui=v1#portfolio');

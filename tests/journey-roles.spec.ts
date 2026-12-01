@@ -40,6 +40,7 @@ test('three pages visibly fulfill distinct tasks instead of repeating first-fold
  const portfolio=page.locator('.journey-portfolio');
  await expect(portfolio.getByRole('heading',{name:'내 포트폴리오'})).toBeVisible();
  await expect(portfolio.getByRole('region',{name:'보유 종목',exact:true})).toBeVisible();
+ await portfolio.getByRole('group',{name:'보유 종목 보기 방식'}).getByRole('button',{name:'목록'}).click();
  await expect(portfolio.locator('.pw-holdings-table tbody tr')).toHaveCount(3);
  await expect(portfolio.locator('.pw-history .pw-trade')).toHaveCount(4);
  await expect(portfolio.locator('.pw-net-worth')).toHaveCount(0);
@@ -171,6 +172,28 @@ test('main content panels are never mistaken for global fixed sidebar, and chart
   expect(await page.locator('.journey-analysis .aw-risk-stats').evaluate(e=>getComputedStyle(e).display)).toBe('grid');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
  }
+});
+
+
+test('market prices are horizontal and holdings default to cards on small screens without overriding saved list choice',async({page})=>{
+ await install(page);
+ await page.setViewportSize({width:390,height:900});
+ await page.goto(base+'#home');
+ const market=page.locator('.journey-home-market');
+ await expect(market.locator('.home-index')).toHaveCount(3);
+ for(const price of await market.locator('.home-index-value').all()){
+  const state=await price.evaluate(e=>({whiteSpace:getComputedStyle(e).whiteSpace,height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width}));
+  expect(state.whiteSpace).toBe('nowrap');
+  expect(state.height).toBeLessThan(60);
+  expect(state.width).toBeGreaterThan(55);
+ }
+ await page.goto(base+'#portfolio');
+ await expect(page.locator('.pw-position-card')).toHaveCount(3);
+ await page.getByRole('group',{name:'보유 종목 보기 방식'}).getByRole('button',{name:'목록'}).click();
+ await expect(page.locator('.pw-holdings-table tbody tr')).toHaveCount(3);
+ await page.reload();
+ await expect(page.locator('.pw-holdings-table tbody tr')).toHaveCount(3);
+ expect(await page.evaluate(key=>localStorage.getItem(key),accountKey)).toBe(seed);
 });
 
 test('capture three distinct screens and analysis modes on desktop and mobile',async({page},info)=>{

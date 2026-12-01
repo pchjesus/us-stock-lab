@@ -9,7 +9,7 @@ const doc=JSON.stringify({version:1,generation:'pw-v2-fixture',trades:[
  {id:'p-msft',symbol:'MSFT',side:'buy',quantity:3,price:prices.MSFT,time:'2026-10-27T14:02:00Z'},
  {id:'p-sell',symbol:'AAPL',side:'sell',quantity:2,price:prices.AAPL,time:'2026-10-27T14:03:00Z'}
 ]});
-const base='/?portfolioLab=1#portfolio';
+const base='/?journeyLab=0&portfolioLab=1#portfolio';
 function holdings(){
  return (JSON.parse(doc) as {trades:{id:string;symbol:string;side:'buy'|'sell';quantity:number;price:number;time:string}[]}).trades.reduce((a,t)=>applyTrade(a,t),emptyAccount());
 }

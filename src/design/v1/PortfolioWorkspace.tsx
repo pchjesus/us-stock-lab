@@ -14,7 +14,7 @@ type Row={symbol:string;name:string;kind:string;sector:string;quantity:number;co
 const fmtPct=(n:number)=>n.toFixed(2)+'%';
 const numbers=(n:number)=>n.toLocaleString('ko-KR');
 const date=(v:string)=>new Date(v).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-function readDisplay():Display{try{return localStorage.getItem('us-stock-lab.portfolio-view.v2')==='cards'?'cards':'table';}catch{return 'table'}}
+function readDisplay(manageFirst=false):Display{try{const stored=localStorage.getItem('us-stock-lab.portfolio-view.v2');if(stored==='cards'||stored==='table')return stored;return manageFirst&&window.innerWidth<=650?'cards':'table';}catch{return manageFirst&&window.innerWidth<=650?'cards':'table'}}
 function saveDisplay(v:Display){try{localStorage.setItem('us-stock-lab.portfolio-view.v2',v);}catch{/* Display preferences are optional. */}}
 function Positive({amount,children}:{amount:number;children:ReactNode}){return <span className={'pw-delta '+(amount>0?'positive':amount<0?'negative':'neutral')}>{children}</span>}
 function AssetRing({items,total}:{items:{symbol:string;value:number;weight:number;color:string}[];total:number}){
@@ -89,7 +89,7 @@ function History({account,format}:{account:Account;format:(c:number)=>string}){
 export function PortfolioWorkspace({view,accountControls,manageFirst=false}:{view:AccountView;accountControls?:ReactNode;manageFirst?:boolean}){
  const {format}=useCurrency();
  const [sort,setSort]=useState<Sort>('value'),[search,setSearch]=useState(''),[kind,setKind]=useState<'all'|'주식'|'ETF'>('all');
- const [display,setDisplay]=useState<Display>(readDisplay);
+ const [display,setDisplay]=useState<Display>(()=>readDisplay(manageFirst));
  const [limit,setLimit]=useState(12);
  const a=view.loaded?.account;
  let data:ReturnType<typeof buildAnalysis>|null=null,problem='';

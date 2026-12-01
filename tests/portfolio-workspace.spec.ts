@@ -27,7 +27,7 @@ test('portfolio v2 is opt-in, original approved default and market and detail st
  await expect(page.locator('.stock-workspace-v3')).toBeVisible();
 });
 test('asset summary, signed gain, 100% allocation and concentration derive from trading domain',async({page})=>{
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  await page.goto(base);
  const account=holdings(),v=valuation(account,prices);
  const usd=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n/100);
@@ -46,7 +46,7 @@ test('holdings search, classification, sort and card/list settings are UI-only',
  const errors:string[]=[];const rpc:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(r.url().includes('/rest/v1/rpc/'))rpc.push(r.url());});
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  await page.goto(base);
  const before=await page.evaluate(key=>localStorage.getItem(key),accountKey);
  await page.getByLabel('보유 종목 검색').fill('aap');
@@ -73,7 +73,7 @@ test('holdings search, classification, sort and card/list settings are UI-only',
  expect(errors).toEqual([]);
 });
 test('transaction ledger unfolds complete verified fields and filters by side',async({page})=>{
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  await page.goto(base);
  const history=page.locator('.pw-history');
  await expect(history.locator('.pw-trade')).toHaveCount(4);
@@ -87,7 +87,7 @@ test('transaction ledger unfolds complete verified fields and filters by side',a
  await expect(history.locator('.pw-trade')).toHaveCount(4);
 });
 test('local reset retains explicit destructive confirmation and cancel while preventing unintentional writes',async({page})=>{
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  await page.goto(base);
  const original=await page.evaluate(key=>localStorage.getItem(key),accountKey);
  const danger=page.locator('.pw-safe-reset');
@@ -110,7 +110,7 @@ test('empty account makes no synthetic profit time series and preserves empty st
 });
 test('320px to 1920px responsive equity table is scrollable within container and does not overflow page',async({page})=>{
  test.setTimeout(120000);
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  for(const width of [320,390,768,1024,1440,1920]){
   await page.setViewportSize({width,height:940});
@@ -126,7 +126,7 @@ test('320px to 1920px responsive equity table is scrollable within container and
  expect(errors).toEqual([]);
 });
 test('reduced motion disables optional visual entry and retains keyboard focus',async({page})=>{
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto(base);
  await page.getByRole('group',{name:'보유 종목 보기 방식'}).getByRole('button',{name:'카드'}).click();
@@ -139,7 +139,7 @@ test('capture cards/list on desktop and mobile for actual visual review',async({
  mkdirSync('work/portfolio-v2/captures',{recursive:true});
  const w=info.project.name==='mobile'?390:1440;
  await page.setViewportSize({width:w,height:960});
- await page.addInitScript(v=>localStorage.setItem(accountKey,v),doc);
+ await page.addInitScript(({key,value})=>localStorage.setItem(key,value),{key:accountKey,value:doc});
  await page.goto(base);
  for(const mode of ['목록','카드'] as const){
   await page.getByRole('group',{name:'보유 종목 보기 방식'}).getByRole('button',{name:mode}).click();

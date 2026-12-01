@@ -19,7 +19,7 @@ function Positive({amount,children}:{amount:number;children:ReactNode}){return <
 function AssetRing({items,total}:{items:{symbol:string;value:number;weight:number;color:string}[];total:number}){
  const r=67,circ=2*Math.PI*r;let start=0;
  return <div className="pw-ring-wrap">
-  <svg className="pw-ring" viewBox="0 0 180 180" role="img" aria-label={total>0?'종목과 현금 구성: '+items.map(x=>x.symbol+' '+fmtPct(x.weight)).join(', '):'총자산이 0이라 비중을 계산할 수 없음'}>
+  <svg className="pw-ring" viewBox="0 0 180 180" role="img" aria-label={total>0?'종목과 현금 구성: '+items.map(x=>(x.symbol==='cash'?'현금':x.symbol)+' '+fmtPct(x.weight)).join(', '):'총자산이 0이라 비중을 계산할 수 없음'}>
    <circle cx="90" cy="90" r={r} stroke="#E8EDF5" strokeWidth="17" fill="none"/>
    {total>0&&items.filter(x=>x.value>0).map(x=>{
      const length=x.value/total*circ,offset=start;start+=length;

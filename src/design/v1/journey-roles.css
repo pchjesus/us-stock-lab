@@ -171,3 +171,28 @@
  .ui-foundation.ui-v1 .journey-analysis-panel{animation:none!important;}
  .ui-foundation.ui-v1 :is(.journey-home,.journey-portfolio,.journey-analysis) :is(a,button){transition:none!important;transform:none!important;}
 }
+
+
+/* Mobile-specific legibility: full-width index rows avoid splitting 5,840.20 into vertical digits.
+   Intentional management default: cards on narrow screens unless a view preference is saved. */
+@media(max-width:650px){
+ .ui-foundation.ui-v1 .journey-home-market .home-market-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+ .ui-foundation.ui-v1 .journey-home-market .home-index{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+  gap:3px 9px;align-items:center;min-height:92px;padding:12px 14px;min-width:0;
+ }
+ .ui-foundation.ui-v1 .journey-home-market .home-index-title{grid-column:1;grid-row:1;display:flex;min-width:0;gap:7px;align-items:center;flex-wrap:wrap;}
+ .ui-foundation.ui-v1 .journey-home-market .home-index-value{
+  grid-column:2;grid-row:1 / 3;align-self:center;min-width:0;
+  white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:21px;
+  font-variant-numeric:tabular-nums;margin:0;text-align:right;
+ }
+ .ui-foundation.ui-v1 .journey-home-market .home-index-value small{white-space:nowrap;font-size:10px;}
+ .ui-foundation.ui-v1 .journey-home-market .home-index-change{grid-column:1;grid-row:2;font-size:11px;margin:0;}
+ .ui-foundation.ui-v1 .journey-home-market .home-index-time{grid-column:1/-1;grid-row:3;font-size:10px;line-height:1.45;margin:0;}
+}
+@media(max-width:380px){
+ .ui-foundation.ui-v1 .journey-home-market .home-index{display:grid;grid-template-columns:minmax(0,1fr) auto;}
+ .ui-foundation.ui-v1 .journey-home-market .home-index-title{display:flex;}
+ .ui-foundation.ui-v1 .journey-home-market .home-index-value{font-size:18px;}
+}

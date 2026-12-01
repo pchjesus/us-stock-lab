@@ -135,7 +135,7 @@ test('reduced motion disables optional visual entry and retains keyboard focus',
  expect(await cards.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  const search=page.getByLabel('보유 종목 검색');await search.focus();await expect(search).toBeFocused();
 });
-test('capture cards/list on desktop and mobile for actual visual review',async({page},info})=>{
+test('capture cards/list on desktop and mobile for actual visual review',async({page},info)=>{
  mkdirSync('work/portfolio-v2/captures',{recursive:true});
  const w=info.project.name==='mobile'?390:1440;
  await page.setViewportSize({width:w,height:960});

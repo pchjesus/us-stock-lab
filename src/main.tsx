@@ -46,8 +46,8 @@ const manualTradingEnabled=import.meta.env.VITE_ENABLE_MANUAL_TRADING==='true';
 const uiParams=new URLSearchParams(window.location.search);
 const approvedUi=uiParams.get('ui')===null&&import.meta.env.VITE_UI_REFERENCE!=='1';
 const previewUiV1=approvedUi||uiParams.get('ui')==='v1';
-// Deliberately isolated three-screen information architecture experiment.
-const journeyLab=previewUiV1&&uiParams.get('journeyLab')==='1';
+// Approved three-screen journey is the production default; explicit journeyLab=0 keeps comparison routes available.
+const journeyLab=previewUiV1&&(uiParams.get('journeyLab')==='1'||(approvedUi&&uiParams.get('journeyLab')!=='0'));
 const tabs=[['home','홈','◫'],['market','시장','↗'],['portfolio','포트폴리오','▤'],['learn','학습','◷'],['settings','설정','⚙']] as const;
 const money=(v:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v);
 function routeFromLocation(){const hash=location.hash.slice(1);return hash.includes('access_token=')||hash.startsWith('error=')||new URLSearchParams(location.search).has('code')?'settings':hash||'home';}

@@ -78,22 +78,29 @@ export function PortfolioAnalysisWorkspace({view,manual=false}:{view:AccountView
  let error='';
  if(account&&!view.error)try{analysis=buildAnalysis(account,view.prices)}catch(e){error=e instanceof Error?e.message:'가격과 보유 종목을 검증하지 못했어.'}
  const checksum=analysis?JSON.stringify([view.modeKey,analysis.summary.total,analysis.summary.realized,analysis.rows.map(r=>[r.id,r.value,r.profit])]):'missing';
+ const positions=analysis?analysis.rows.filter(r=>r.id!=='cash'&&r.value>0).length:0;
  return <div className="portfolio-analysis-v2" aria-label="포트폴리오 분석실 개편">
-  <header className="aw-header"><div><a href="#portfolio">← 포트폴리오로 돌아가기</a><span className="aw-eyebrow">US STOCK LAB · PORTFOLIO INSIGHTS</span><h1>숫자로 읽는 내 포트폴리오</h1><p>{view.userId?'서버':'로컬'} 합성 계좌 · 현재 시점의 구성·비중 분석</p></div><a className="aw-backtest-link" href="#backtest">백테스팅 시작 ↗</a></header>
+  <div className="aw-header"><div><a href="#portfolio">← 포트폴리오로 돌아가기</a><span className="aw-eyebrow">US STOCK LAB · PORTFOLIO INSIGHTS</span><h1>숫자로 읽는 내 포트폴리오</h1><p>{view.userId?'서버':'로컬'} 합성 계좌 · 현재 시점의 구성·비중 분석</p></div><a className="aw-backtest-link" href="#backtest">백테스팅 시작 ↗</a></div>
   {manual&&<p className="aw-warning">현재 수기 계좌를 선택했어. 여기에는 <strong>별도 합성 계좌</strong>만 표시하며 수기 원장과 합치지 않아. 수기 계좌의 포트폴리오는 원래 수기 화면에서 확인해.</p>}
   {view.error?<div className="aw-error" role="alert">{view.error} <button onClick={()=>void view.refresh()}>다시 조회</button></div>:
    !account?<p role="status" className="aw-loading">계좌를 불러오는 중이야.</p>:error||!analysis?<div className="aw-error" role="alert">{error||'분석할 수 없어.'} <button onClick={()=>void view.refresh()}>다시 조회</button></div>:
   <>
-   <section className="aw-hero" aria-label="현재 계좌 핵심 지표"><div className="aw-primary"><span>내 총자산</span><strong>{format(analysis.summary.total)}</strong><small>현재 합성 평가액 + 현금 · 실제 계좌 아님</small></div><div className="aw-hero-metrics">
-    <div><span>보유 종목 평가액</span><strong>{format(analysis.summary.value)}</strong></div>
-    <div><span>현금 잔액</span><strong>{format(account.cash)}</strong></div>
-    <div><span>평가손익</span><strong className={analysis.summary.unrealized>0?'gain':analysis.summary.unrealized<0?'loss':''}>{format(analysis.summary.unrealized)}</strong></div>
-    <div><span>실현손익</span><strong>{format(analysis.summary.realized)}</strong></div>
-   </div></section>
+   <section className="aw-account-context" aria-label="분석 대상 계좌">
+    <div className="aw-account-description"><span>분석 대상</span><strong>{view.userId?'서버':'로컬'} 합성 계좌</strong><small>현재 시점의 가상 평가 · 실제 시세 아님</small></div>
+    <div className="aw-account-summary"><div><span>총자산</span><strong>{format(analysis.summary.total)}</strong></div><div><span>보유 종목</span><strong>{positions}개</strong></div><div><span>현금</span><strong>{format(account.cash)}</strong></div></div>
+    <a href="#portfolio" className="aw-account-manage">계좌 관리 ↗</a>
+   </section>
+   {positions===0?<section className="aw-panel aw-empty-analysis" aria-label="분석 가능한 보유 종목 없음">
+      <span className="aw-eyebrow">PORTFOLIO INSIGHTS</span><h2>보유 종목이 생기면 분석을 시작할 수 있어</h2>
+      <p>현재는 현금만 보유하고 있어. 종목별 구성과 집중도, 비중 조정 실험은 보유 종목이 있어야 의미 있는 결과가 나와.</p>
+      <div><a href="#market">가상 종목 둘러보기 ↗</a><a href="#backtest">직접 비중을 정해 백테스팅 ↗</a></div>
+      <p className="aw-caption">이 계좌의 기록이나 보유 데이터를 자동으로 만들지 않아. 아래의 과거 평가액 CSV 분석 기능은 별도로 사용할 수 있어.</p>
+     </section>:<> 
    <div className="aw-top-grid"><Distribution rows={analysis.rows} metrics={analysis.metrics} total={analysis.summary.total}/><Concentration metrics={analysis.metrics} hasPositions={analysis.rows.length>1}/></div>
    <Sandbox key={checksum} rows={analysis.rows} metrics={analysis.metrics} modeKey={view.modeKey}/>
+   </>}
   </>}
-  <section className="aw-history-intro"><span className="aw-eyebrow">04 / PERFORMANCE DATA</span><h2>과거 성과와 위험 분석</h2><p>현재 가상 계좌에는 날짜별 평가액·입출금 이력이 없어 TWR, MDD, 샤프 비율을 실제 계좌의 과거 성과로 계산할 수 없어.</p><p>{unavailableHistory.reason} 별도로 준비한 CSV를 가져오면 **그 CSV만** 분석하고 계좌와 합치지 않아.</p></section>
+  <section className="aw-history-intro"><span className="aw-eyebrow">04 / PERFORMANCE DATA</span><h2>과거 성과와 위험 분석</h2><p>현재 가상 계좌에는 날짜별 평가액·입출금 이력이 없어 TWR, MDD, 샤프 비율을 실제 계좌의 과거 성과로 계산할 수 없어.</p><p>{unavailableHistory.reason} 별도로 준비한 CSV를 가져오면 <strong>그 CSV만</strong> 분석하고 계좌와 합치지 않아.</p></section>
   <div className="aw-history"><HistoryPanel key={view.modeKey}/></div>
   <footer>본 기능은 투자 학습용이야. ETF 내부 기업과 실제 보유 위험, 배당·환율손익·과거 시장 수익률은 검증되지 않았어.</footer>
  </div>;

@@ -5,6 +5,7 @@ import {amount,averageText,INITIAL_CASH,valuation,type Account,type Trade} from 
 import {resetAccount} from '../../accountStore';
 import {displayCents,useCurrency,CurrencyToggle} from '../../preferences';
 import type {AccountView} from '../../TradingUI';
+import {JourneyAccountContext} from './JourneyContext';
 
 const palette=['#3564B3','#7094D2','#A7BDE0','#557E9D','#8C80B7','#82B8B2','#CEA16D','#7393C1','#D1DCE9'];
 type Sort='value'|'name'|'gain'|'weight'|'quantity';
@@ -13,7 +14,7 @@ type Row={symbol:string;name:string;kind:string;sector:string;quantity:number;co
 const fmtPct=(n:number)=>n.toFixed(2)+'%';
 const numbers=(n:number)=>n.toLocaleString('ko-KR');
 const date=(v:string)=>new Date(v).toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-function readDisplay():Display{try{return localStorage.getItem('us-stock-lab.portfolio-view.v2')==='cards'?'cards':'table';}catch{return 'table'}}
+function readDisplay(manageFirst=false):Display{try{const stored=localStorage.getItem('us-stock-lab.portfolio-view.v2');if(stored==='cards'||stored==='table')return stored;return manageFirst&&window.innerWidth<=650?'cards':'table';}catch{return manageFirst&&window.innerWidth<=650?'cards':'table'}}
 function saveDisplay(v:Display){try{localStorage.setItem('us-stock-lab.portfolio-view.v2',v);}catch{/* Display preferences are optional. */}}
 function Positive({amount,children}:{amount:number;children:ReactNode}){return <span className={'pw-delta '+(amount>0?'positive':amount<0?'negative':'neutral')}>{children}</span>}
 function AssetRing({items,total}:{items:{symbol:string;value:number;weight:number;color:string}[];total:number}){
@@ -85,10 +86,10 @@ function History({account,format}:{account:Account;format:(c:number)=>string}){
   <p className="pw-caption">최초 가상입금 $100,000 · 합성 계좌 수수료·세금 0 · 배당/환율손익 미반영</p>
  </section>;
 }
-export function PortfolioWorkspace({view,accountControls}:{view:AccountView;accountControls?:ReactNode}){
+export function PortfolioWorkspace({view,accountControls,manageFirst=false}:{view:AccountView;accountControls?:ReactNode;manageFirst?:boolean}){
  const {format}=useCurrency();
  const [sort,setSort]=useState<Sort>('value'),[search,setSearch]=useState(''),[kind,setKind]=useState<'all'|'주식'|'ETF'>('all');
- const [display,setDisplay]=useState<Display>(readDisplay);
+ const [display,setDisplay]=useState<Display>(()=>readDisplay(manageFirst));
  const [limit,setLimit]=useState(12);
  const a=view.loaded?.account;
  let data:ReturnType<typeof buildAnalysis>|null=null,problem='';
@@ -109,6 +110,42 @@ export function PortfolioWorkspace({view,accountControls}:{view:AccountView;acco
  const total=data?.summary.total??0,mainMetrics=data?.metrics;
  const shares=[...rows].sort((x,y)=>y.value-x.value),cash=a?.cash??0;
  const pieces=[...shares.map((r,i)=>({symbol:r.symbol,value:r.value,weight:r.weight,color:palette[i%palette.length]})),{symbol:'cash',value:cash,weight:total?cash/total*100:0,color:'#D4DDE9'}];
+
+ const holdingsPanel=(<>   <section className="pw-section pw-holdings" aria-label="보유 종목">
+    <div className="pw-section-heading"><div><span className="pw-kicker">POSITIONS</span><h2>보유 종목 <span className="pw-section-count">{rows.length}</span></h2><p>합성 평가액과 손익을 기준으로 확인해.</p></div><a href="#market">+ 종목 탐색</a></div>
+    <div className="pw-holding-tools"><label className="pw-search"><span className="sr-only">보유 종목 검색</span><input aria-label="보유 종목 검색" value={search} placeholder="종목명 또는 심볼 검색" onChange={e=>{setSearch(e.target.value);setLimit(12)}}/></label>
+     <label>분류<select aria-label="보유 종목 분류" value={kind} onChange={e=>{setKind(e.target.value as typeof kind);setLimit(12)}}><option value="all">전체</option><option value="주식">주식</option><option value="ETF">ETF</option></select></label>
+     <label>정렬<select aria-label="보유 종목 정렬" value={sort} onChange={e=>setSort(e.target.value as Sort)}><option value="value">평가액 높은 순</option><option value="weight">비중 높은 순</option><option value="gain">평가손익 높은 순</option><option value="quantity">보유수량 높은 순</option><option value="name">심볼 A–Z</option></select></label>
+     <div className="pw-view-switch" role="group" aria-label="보유 종목 보기 방식"><button aria-pressed={display==='table'} onClick={()=>{setDisplay('table');saveDisplay('table')}}>목록</button><button aria-pressed={display==='cards'} onClick={()=>{setDisplay('cards');saveDisplay('cards')}}>카드</button></div>
+    </div>
+    {!filtered.length?<div className="pw-empty">{rows.length?'조건에 맞는 보유 종목이 없어.':'보유 종목이 없어. 시장에서 첫 가상매수를 시작해 봐.'} <a href="#market">시장 보기 →</a></div>:
+    display==='table'?<div className="pw-table-scroller" role="region" aria-label="보유 종목 비교표" tabIndex={0}><table className="pw-holdings-table"><thead><tr><th scope="col">종목</th><th scope="col">보유수량</th><th scope="col">평균매입단가</th><th scope="col">합성 현재가</th><th scope="col">평가액</th><th scope="col">평가손익</th><th scope="col">비중</th></tr></thead><tbody>{filtered.slice(0,limit).map(r=><tr key={r.symbol}><td><a href={'#stock/'+r.symbol}><strong>{r.symbol}</strong><small>{r.name}</small></a></td><td>{numbers(r.quantity)}주</td><td>{format(r.avgCents)}</td><td>{format(r.price)}</td><td><strong>{format(r.value)}</strong></td><td><Positive amount={r.gain}>{format(r.gain)} <small>{fmtPct(r.cost?r.gain/r.cost*100:0)}</small></Positive></td><td>{fmtPct(r.weight)}</td></tr>)}</tbody></table></div>:
+    <div className="pw-cards">{filtered.slice(0,limit).map(r=><article key={r.symbol} className="pw-position-card"><div><span className="pw-position-avatar">{r.symbol.slice(0,2)}</span><a href={'#stock/'+r.symbol}><strong>{r.name}</strong><small>{r.symbol} · {r.kind}</small></a></div><dl><div><dt>평가액</dt><dd>{format(r.value)}</dd></div><div><dt>평가손익</dt><dd><Positive amount={r.gain}>{format(r.gain)}</Positive></dd></div><div><dt>보유</dt><dd>{numbers(r.quantity)}주</dd></div><div><dt>평균 매입</dt><dd>{format(r.avgCents)}</dd></div></dl></article>)}</div>}
+    {filtered.length>limit&&<button className="pw-more" onClick={()=>setLimit(n=>n+24)}>보유 종목 더 보기 ({filtered.length-limit}개 남음)</button>}
+    <p className="pw-caption">현재 지원 종목만 표시해. 외화 손익은 달러 기준이며 원화는 합성 환율로 환산 표시할 뿐 실제 환차익을 계산하지 않아.</p>
+   </section>
+</>);
+ if(manageFirst){
+  return <div className="portfolio-workspace-v2 journey-portfolio" aria-label="보유 종목 관리 화면">
+   <div className="pw-header"><div><span className="pw-kicker">MY HOLDINGS · MANAGEMENT</span><h1>내 포트폴리오</h1><p>보유 종목과 가상 거래 내역을 관리해. 위험·비중 실험은 분석실에서 확인할 수 있어.</p></div><div className="pw-header-actions"><CurrencyToggle/><a href="#portfolio/analysis" className="pw-analysis-link">분석실 ↗</a></div></div>
+   {accountControls&&<details className="pw-account-controls"><summary>계좌 유형 및 설정</summary>{accountControls}</details>}
+   {view.error?<section className="pw-error" role="alert"><strong>계좌를 읽지 못했어.</strong><p>{view.error}</p><button onClick={()=>void view.refresh()}>다시 조회</button></section>:
+    !a?<section className="pw-loading" role="status">가상계좌를 불러오는 중이야.</section>:
+    problem||!data?<section className="pw-error" role="alert"><strong>평가 데이터를 확인할 수 없어.</strong><p>{problem}</p><button onClick={()=>void view.refresh()}>다시 조회</button></section>:<>
+     <JourneyAccountContext variant="portfolio" total={total} cash={cash} positions={rows.length} unrealized={data.summary.unrealized} source={view.userId?'서버':'로컬'}/>
+     <div className="journey-portfolio-workbar"><div><strong>보유 자산 관리</strong><small>합성 현재가 기준 · 평가손익과 현금잔고 확인</small></div><div><a href="#market">+ 기업·ETF 찾기</a><a href="#portfolio/analysis">비중·위험 분석 ↗</a></div></div>
+     {holdingsPanel}
+     <div className="journey-portfolio-bottom"><History account={a} format={format}/>
+      <section className="journey-portfolio-assist journey-surface" aria-label="포트폴리오 작업 안내"><span className="pw-kicker">NEXT ACTION</span><h2>투자 결과를 더 살펴보고 싶다면</h2>
+       <a href="#portfolio/analysis">현재 구성·집중도 분석 <span>↗</span></a>
+       <a href="#backtest">내 포트폴리오로 백테스팅 <span>↗</span></a>
+       <p>기간별 실제 수익률·샤프·MDD는 현재 계좌 이력으로 계산하지 않아. 별도 CSV 분석실에서 제공해.</p>
+      </section>
+     </div>
+     <div className="pw-settings-foot"><LocalReset view={view}/><p>원래 가상계좌·현금원장·주문 데이터는 화면 탐색이나 보기 설정으로 변경되지 않아. 원화는 합성 환율 표시만 지원해.</p></div>
+    </>}
+  </div>;
+ }
  return <div className="portfolio-workspace-v2" aria-label="포트폴리오 대시보드">
   <div className="pw-header"><div><span className="pw-kicker">MY PORTFOLIO · SIMULATION</span><h1>내 투자 현황</h1><p>{view.userId?'서버 가상계좌':'브라우저 로컬 데모'} · 학습용 합성 시세 기준</p></div><div className="pw-header-actions"><CurrencyToggle/><a href="#portfolio/analysis" className="pw-analysis-link">심층 분석실 <span aria-hidden="true">↗</span></a></div></div>
   {accountControls&&<details className="pw-account-controls"><summary>계좌 유형 및 설정</summary>{accountControls}</details>}
@@ -132,19 +169,7 @@ export function PortfolioWorkspace({view,accountControls}:{view:AccountView;acco
      <a className="pw-linkline" href="#portfolio/analysis">집중도와 가상 비중 변경 실험 ↗</a>
     </section>
    </div>
-   <section className="pw-section pw-holdings" aria-label="보유 종목">
-    <div className="pw-section-heading"><div><span className="pw-kicker">POSITIONS</span><h2>보유 종목 <span className="pw-section-count">{rows.length}</span></h2><p>합성 평가액과 손익을 기준으로 확인해.</p></div><a href="#market">+ 종목 탐색</a></div>
-    <div className="pw-holding-tools"><label className="pw-search"><span className="sr-only">보유 종목 검색</span><input aria-label="보유 종목 검색" value={search} placeholder="종목명 또는 심볼 검색" onChange={e=>{setSearch(e.target.value);setLimit(12)}}/></label>
-     <label>분류<select aria-label="보유 종목 분류" value={kind} onChange={e=>{setKind(e.target.value as typeof kind);setLimit(12)}}><option value="all">전체</option><option value="주식">주식</option><option value="ETF">ETF</option></select></label>
-     <label>정렬<select aria-label="보유 종목 정렬" value={sort} onChange={e=>setSort(e.target.value as Sort)}><option value="value">평가액 높은 순</option><option value="weight">비중 높은 순</option><option value="gain">평가손익 높은 순</option><option value="quantity">보유수량 높은 순</option><option value="name">심볼 A–Z</option></select></label>
-     <div className="pw-view-switch" role="group" aria-label="보유 종목 보기 방식"><button aria-pressed={display==='table'} onClick={()=>{setDisplay('table');saveDisplay('table')}}>목록</button><button aria-pressed={display==='cards'} onClick={()=>{setDisplay('cards');saveDisplay('cards')}}>카드</button></div>
-    </div>
-    {!filtered.length?<div className="pw-empty">{rows.length?'조건에 맞는 보유 종목이 없어.':'보유 종목이 없어. 시장에서 첫 가상매수를 시작해 봐.'} <a href="#market">시장 보기 →</a></div>:
-    display==='table'?<div className="pw-table-scroller" role="region" aria-label="보유 종목 비교표" tabIndex={0}><table className="pw-holdings-table"><thead><tr><th scope="col">종목</th><th scope="col">보유수량</th><th scope="col">평균매입단가</th><th scope="col">합성 현재가</th><th scope="col">평가액</th><th scope="col">평가손익</th><th scope="col">비중</th></tr></thead><tbody>{filtered.slice(0,limit).map(r=><tr key={r.symbol}><td><a href={'#stock/'+r.symbol}><strong>{r.symbol}</strong><small>{r.name}</small></a></td><td>{numbers(r.quantity)}주</td><td>{format(r.avgCents)}</td><td>{format(r.price)}</td><td><strong>{format(r.value)}</strong></td><td><Positive amount={r.gain}>{format(r.gain)} <small>{fmtPct(r.cost?r.gain/r.cost*100:0)}</small></Positive></td><td>{fmtPct(r.weight)}</td></tr>)}</tbody></table></div>:
-    <div className="pw-cards">{filtered.slice(0,limit).map(r=><article key={r.symbol} className="pw-position-card"><div><span className="pw-position-avatar">{r.symbol.slice(0,2)}</span><a href={'#stock/'+r.symbol}><strong>{r.name}</strong><small>{r.symbol} · {r.kind}</small></a></div><dl><div><dt>평가액</dt><dd>{format(r.value)}</dd></div><div><dt>평가손익</dt><dd><Positive amount={r.gain}>{format(r.gain)}</Positive></dd></div><div><dt>보유</dt><dd>{numbers(r.quantity)}주</dd></div><div><dt>평균 매입</dt><dd>{format(r.avgCents)}</dd></div></dl></article>)}</div>}
-    {filtered.length>limit&&<button className="pw-more" onClick={()=>setLimit(n=>n+24)}>보유 종목 더 보기 ({filtered.length-limit}개 남음)</button>}
-    <p className="pw-caption">현재 지원 종목만 표시해. 외화 손익은 달러 기준이며 원화는 합성 환율로 환산 표시할 뿐 실제 환차익을 계산하지 않아.</p>
-   </section>
+   {holdingsPanel}
    <div className="pw-bottom-grid">
     <History account={a} format={format}/>
     <section className="pw-section pw-next-steps"><div className="pw-section-heading"><div><span className="pw-kicker">INSIGHT</span><h2>분석할 차례</h2></div></div>

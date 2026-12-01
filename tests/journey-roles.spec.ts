@@ -139,6 +139,40 @@ test('reduced motion and visible focus states',async({page})=>{
  const link=page.getByRole('link',{name:/백테스팅 열기/});await link.focus();await expect(link).toBeFocused();
 });
 
+
+test('main content panels are never mistaken for global fixed sidebar, and charts retain 200px constraints',async({page})=>{
+ await install(page);
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:960});
+  await page.goto(base+'#home');
+  const market=page.locator('.journey-home-market'),next=page.locator('.journey-home-next');
+  await expect(market).toBeVisible();await expect(next).toBeVisible();
+  expect(await next.evaluate(e=>e.tagName)).toBe('SECTION');
+  expect(await next.evaluate(e=>getComputedStyle(e).position)).not.toBe('fixed');
+  const m=await market.boundingBox(),n=await next.boundingBox();
+  expect(m&&n).toBeTruthy();
+  if(width>1000)expect(n!.x).toBeGreaterThan(m!.x+m!.width-2);
+  else expect(n!.y).toBeGreaterThan(m!.y+m!.height-2);
+  await page.goto(base+'#portfolio');
+  const history=page.locator('.pw-history'),assist=page.locator('.journey-portfolio-assist');
+  await expect(history).toBeVisible();await expect(assist).toBeVisible();
+  expect(await assist.evaluate(e=>e.tagName)).toBe('SECTION');
+  expect(await assist.evaluate(e=>getComputedStyle(e).position)).not.toBe('fixed');
+  const h=await history.boundingBox(),a=await assist.boundingBox();
+  if(width>1000)expect(a!.x).toBeGreaterThan(h!.x+h!.width-2);
+  else expect(a!.y).toBeGreaterThan(h!.y+h!.height-2);
+  await page.goto(base+'#portfolio/analysis');
+  const svg=page.locator('.journey-analysis .aw-donut');
+  await expect(svg).toBeVisible();
+  const svgBox=await svg.boundingBox();
+  expect(svgBox!.width).toBeLessThanOrEqual(210);
+  expect(svgBox!.width).toBeGreaterThan(110);
+  expect(await page.locator('.journey-analysis .aw-dist-body').evaluate(e=>getComputedStyle(e).display)).toBe('grid');
+  expect(await page.locator('.journey-analysis .aw-risk-stats').evaluate(e=>getComputedStyle(e).display)).toBe('grid');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
+ }
+});
+
 test('capture three distinct screens and analysis modes on desktop and mobile',async({page},info)=>{
  test.setTimeout(120000);
  mkdirSync('work/journey-v1/captures',{recursive:true});

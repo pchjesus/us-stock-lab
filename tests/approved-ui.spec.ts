@@ -14,6 +14,10 @@ test('approved UI is the default from the root and across the investment journey
  await page.goto('/#portfolio');await expect(page.locator('.journey-portfolio')).toBeVisible();
  await page.goto('/#portfolio/analysis');await expect(page.locator('.journey-analysis')).toBeVisible();
  await page.goto('/#settings');await expect(page.getByRole('heading',{name:'설정 및 서비스 안내'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'UX3 디자인 데모 선택'})).toHaveCount(0);
+ await page.goto('/#backtest');await expect(page.getByRole('region',{name:'백테스팅 전략 입력'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'설정 A'})).toHaveCount(0);
+ await expect(page.getByRole('region',{name:'UX3 디자인 데모 선택'})).toHaveCount(0);
  expect(errors).toEqual([]);
 });
 test('explicit historical UI remains accessible without changing production defaults',async({page})=>{

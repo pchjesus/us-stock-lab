@@ -1,5 +1,8 @@
 # US Stock Lab 계약
 
+## D1-B2/C 오프라인 입력·요청 관리 (개발 브랜치)
+- 명시적 fixture 기업행위 coverage, raw/조정가격 분리 및 다종목 동기 세션 입력 검증. 실제 수량·배당·수익률 계산은 미구현. fixture loader에만 TTL/LRU·single-flight·예산 선예약·제한 재시도를 제공한다. 실제 API/서버/분산 예산/권리 철회/기존 계좌 및 UI 연결 없음. docs/market-data/D1_B2_C_OFFLINE_PIPELINE_20261202.md 참고.
+
 ## D1-B1 역사 가격 커버리지 (개발 브랜치)
 - 오프라인 fixture만 허용하는 명시적 ET 민간일 달력·상장 기간·동일 종목/원천/조정 기준에 따른 날짜별 가격 검증을 추가한다. 휴장·미상장·누락·미마감·격리 구분, 결측 보간/수익률 건너뛰기 금지. complete는 가격 커버리지에 한정하며 기업행위·총수익률·거래 실행 가능성을 보장하지 않는다. 실제 공급자 미선정. docs/market-data/D1_B_HISTORY_CONTRACT_20261202.md 참고.
 

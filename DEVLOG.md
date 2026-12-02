@@ -1,5 +1,10 @@
 # 개발 기록
 
+- D1-B2/C Codex P2 (#60 discussion_r4764698047): 지연 loader 완료 시 TTL 만료 항목을 LRU 퇴출 전에 제거. 호출 예산 소진 재현 테스트 추가. 재검증 미확인.
+
+## 2026-12-02 · D1-B2/C 묶음 오프라인 구현 (개발 브랜치)
+- D1-B1 HEAD b51bc69의 Codex 0 findings, build/EOD/승인 UI/비교 회귀 PASS 확인. 전체 회귀는 착수 시 실행 중. 별도 스택 브랜치에 기업행위 manifest 및 다종목 입력 게이트, fixture 요청 파이프라인과 테스트, no-deploy CI 추가. 이번 CI 및 Codex 결과 미확인. 실제 시장/계좌/UI/DB/main/Pages 변경 없음.
+
 ## 2026-12-02 · D1-B1 역사 가격 커버리지 (개발 브랜치)
 - D1-A HEAD 8f5af7c의 Actions #46662590507 SUCCESS 및 Codex 0 findings 확인. D1-A를 main에 병합하지 않고 그 위 독립 브랜치로 작업. 공급자 공개 문서 재확인(실제 표시 권리 미확보), fixture 전용 역사 커버리지 계약·경계 테스트·독립 CI 추가. D1-B1 CI 및 Codex 결과는 미확인. 실제 데이터/API/계좌/UI/DB/main/Pages 변경 없음.
 

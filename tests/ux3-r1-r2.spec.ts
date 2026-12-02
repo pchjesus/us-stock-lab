@@ -57,7 +57,7 @@ test('S0-S7 fixtures remain session-only, render safely and never change synthet
   }
   if(id==='S1'||id==='S4'){
    mkdirSync('work/ux3-r1-r2/captures',{recursive:true});
-   await page.setViewportSize({width:390,height:844});
+   await page.setViewportSize({width:testInfo.project.name==='desktop'?1440:390,height:testInfo.project.name==='desktop'?1000:844});
    await page.screenshot({path:'work/ux3-r1-r2/captures/'+id+'-'+testInfo.project.name+'.png',fullPage:true});
   }
  }

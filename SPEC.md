@@ -1,5 +1,8 @@
 # US Stock Lab 계약
 
+## UX3-R0 대규모 UI 개편 계획 (아직 UI 미구현)
+- 백테스팅 기능 확장은 동결하고 기본 전략 구성·실행·결과 중심의 단일 입구로 UX 정리, 심화 A/B·AN2 지표는 선택형 공개. 홈/시장/포트폴리오/분석실/학습의 고유 역할 및 필요한 그래프 유지. 재사용 디자인 토큰, 모바일/접근성, CSS 범위, 사용자 승인+CI+Codex+실물 화면 확인 게이트를 [UX3 마스터플랜](docs/design/UX3_GLOBAL_REDESIGN_MASTERPLAN_20261202.md)에 기록. 실데이터/원장/금융 로직 변경 금지.
+
 ## BT2-B/C + AN2 릴리스 후보
 - 기존 BT1 유지, 심화 작업실 A/B·현금·비용·리밸런싱·합성 벤치마크·현재 합성 포트폴리오 복사·임시 저장/내보내기. validated raw fixture 분할(단주 차단) 및 배당락 수취권/지급일 현금·재투자만 별도 엔진 지원. TWR/XIRR/MDD/Sharpe/Sortino/Beta/Alpha 등 합성 성과 분석, 실제 공급자·세금·상폐 정산 미지원. docs/backtest/BT2_AN2_RELEASE_20261202.md 참고.
 

@@ -1,5 +1,8 @@
 # 개발 기록
 
+## 2026-12-02 · UX3-R0 전체 UI 개편 기준 확정 (설계 전용 브랜치)
+- 2026-12-02 운영 main 16756485e19c7d5ac25149e5d3c33664454abae4, Pages #46829500183 성공, 통합 QA #46828867162 성공을 기준으로 9개 주요 화면/스타일 구조·백테스팅 중복 경로를 코드에서 감사. 기능보다 UI 품질 중심으로 전환. R0 마스터플랜/감사 문서 작성 및 이전 로드맵 최신화, 제품 코드/UI/main/배포 미변경. UX3-R1~R6 구현·검증은 별도 작업.
+
 ## 2026-12-02 · Pages concurrency isolation
 - Pages #46829273891(cancelled, 0 jobs) was displaced by concurrent main-triggered legacy preview workflows using the same `pages` group; verified ui-v1/home-v2/market-v2 previews share that group. Set approved Pages workflow group to `pages-approved-release` while preserving full predeploy QA. Real Pages deployment still requires [deploy-pages] title; no UI/finance code changes.
 

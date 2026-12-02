@@ -1,5 +1,8 @@
 # 개발 기록
 
+## 2026-12-02 · D1-B1 역사 가격 커버리지 (개발 브랜치)
+- D1-A HEAD 8f5af7c의 Actions #46662590507 SUCCESS 및 Codex 0 findings 확인. D1-A를 main에 병합하지 않고 그 위 독립 브랜치로 작업. 공급자 공개 문서 재확인(실제 표시 권리 미확보), fixture 전용 역사 커버리지 계약·경계 테스트·독립 CI 추가. D1-B1 CI 및 Codex 결과는 미확인. 실제 데이터/API/계좌/UI/DB/main/Pages 변경 없음.
+
 ## 2026-12-01 · D1-A 오프라인 EOD 기반 (개발 브랜치)
 - 최신 운영 main 4437ed824dcd1a1c25f012b54f28593933d854a4에서 기존 PR #5~#7의 독립 EOD 코어·가상 어댑터·예산 모듈 및 테스트를 선별 계승. UTC 소수초 검증과 식별자의 엄격한 boolean 검사 보완. 별도 QA workflow 추가. 실제 공급자·가격·계정·DB·운영 UI 변경 없음. 검증은 Actions 실행 결과 확인 전까지 미완료. 상세: docs/market-data/D1_A_FOUNDATION_20261201.md.
 

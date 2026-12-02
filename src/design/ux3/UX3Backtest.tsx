@@ -17,8 +17,8 @@ const percentageMetrics=new Set(['TWR','MDD','XIRR','CAGR','Volatility','Alpha',
 const initialForms=(demo:boolean):[Form,Form]=>{
  const base=initial();
  if(!demo)return [base,{...base,rebalance:'monthly'}];
- const a:Form={...base,weights:symbols.map((_,i)=>i===0?'50':i===1?'30':'0').concat('20')};
- const b:Form={...base,weights:symbols.map((_,i)=>i===0?'40':i===1?'35':i===2?'15':'0').concat('10'),rebalance:'quarterly',fee:'1',slippage:'0.2'};
+ const a:Form={...base,weights:symbols.map((_,i):string=>i===0?'50':i===1?'30':'0').concat('20')};
+ const b:Form={...base,weights:symbols.map((_,i):string=>i===0?'40':i===1?'35':i===2?'15':'0').concat('10'),rebalance:'quarterly',fee:'1',slippage:'0.2'};
  return [a,b];
 };
 function download(name:string,contents:string,type:string){

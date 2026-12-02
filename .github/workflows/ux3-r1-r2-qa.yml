@@ -1,0 +1,50 @@
+name: UX3-R1-R2 preview and regression (no deploy)
+on:
+  push:
+    branches: [feature/ux3-r1-r2-unified-20261202]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check whitespace and diff
+        run: git diff --check HEAD~1 HEAD
+      - name: Build without remote-provider credentials
+        run: npm run build
+        env:
+          VITE_ENABLE_MANUAL_TRADING: 'false'
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Configure Chromium executable
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux64/chrome' -type f | head -n 1)
+          test -n "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+          sudo ln -sf "$CHROME" /usr/bin/chromium
+      - name: UX3 S0-S7 desktop/mobile and BT2 unified UI
+        run: npx playwright test tests/ux3-r1-r2.spec.ts --workers=2
+      - name: BT1/BT2/AN2 existing financial regression
+        run: npx playwright test tests/backtest.spec.ts tests/bt2-engine.spec.ts tests/bt2-an2.spec.ts --workers=2
+      - name: Approved UI regression
+        run: npx playwright test --config playwright.approved.config.ts --workers=2
+      - name: Restore historical baseline and run legacy UI regression
+        run: |
+          VITE_UI_REFERENCE=1 npm run build
+          npm test -- --workers=2
+      - name: Upload UX3 screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux3-r1-r2-responsive-preview
+          path: work/ux3-r1-r2/captures/*.png
+          if-no-files-found: ignore
+          retention-days: 14

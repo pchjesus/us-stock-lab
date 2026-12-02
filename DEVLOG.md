@@ -1,5 +1,9 @@
 # 개발 기록
 
+## 2026-12-02 · 통합 QA 수정
+- 통합 PR #63 최초 CI #46822434021에서 focused UI 24/26 통과(PC/모바일 2 실패): 0월납입/0수수료를 양수 전용 parseCents로 파싱한 오류 수정. CI 재실행 필요. 운영 반영 전 확인.
+
+
 ## 2026-12-02 · BT2-B/C + AN2 릴리스 후보
 - D1-D 640/642 기존 회귀에서 불완전 fixture 수정(searchable:true, tradeEligible:false). BT2-A TS7006 수정. 심화 작업실·오프라인 기업행위 정산·전문 성과분석 추가. CI/Codex 검증 미확인, main/Pages 보류.
 

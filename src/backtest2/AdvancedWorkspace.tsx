@@ -14,9 +14,17 @@ const usd=(n:number)=>formatDisplay(n,'USD'),pct=(n:number)=> (n*100).toFixed(2)
 function decimal(s:string,min:number,max:number){if(!/^-?\d+(?:\.\d{1,2})?$/.test(s))throw Error('숫자는 소수 둘째 자리까지 입력하세요.');const n=Number(s);if(!Number.isFinite(n)||n<min||n>max)throw Error('입력 범위 오류');return n}
 function download(name:string,body:string,type:string){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 type Output={result:StrategyResult;analysis:ReturnType<typeof strategyMetrics>};
+/** Unlike trade price parsing, strategy fee and monthly contribution may be zero. */
+function nonnegativeCents(s:string):number{
+ if(!/^\\d+(?:\\.\\d{1,2})?$/.test(s))throw Error('금액은 0 이상의 센트 단위 숫자여야 합니다.');
+ const [whole,decimal='']=s.split('.');
+ const cents=BigInt(whole)*100n+BigInt(decimal.padEnd(2,'0'));
+ if(cents>BigInt(Number.MAX_SAFE_INTEGER))throw Error('금액 범위 초과');
+ return Number(cents);
+}
 function calculate(f:Form):Output{
  const w=parseScenario(f.weights),active=symbols.filter((_,i)=>w[i]>0),ids=active.length?active:[symbols[0]];
- const r=simulateStrategy(existingSyntheticInput(ids),{start:f.start,end:f.end,initialCents:parseCents(f.initial),monthlyCents:parseCents(f.monthly),allocations:ids.map(id=>({id,bps:w[symbols.indexOf(id)]})),cashBps:w.at(-1)!,rebalance:f.rebalance,feeCents:parseCents(f.fee),slippageBps:Math.round(decimal(f.slippage,0,99.99)*100)});
+ const r=simulateStrategy(existingSyntheticInput(ids),{start:f.start,end:f.end,initialCents:parseCents(f.initial),monthlyCents:nonnegativeCents(f.monthly),allocations:ids.map(id=>({id,bps:w[symbols.indexOf(id)]})),cashBps:w.at(-1)!,rebalance:f.rebalance,feeCents:nonnegativeCents(f.fee),slippageBps:Math.round(decimal(f.slippage,0,99.99)*100)});
  const input=existingSyntheticInput([f.benchmark]);
  const benchmark:Benchmark|null=input.kind==='synthetic'?{id:f.benchmark,points:input.series[0].points.filter(p=>p.date>=r.first&&p.date<=r.last)}:null;
  return {result:r,analysis:strategyMetrics(r,benchmark,f.rf.trim()===''?null:decimal(f.rf,-99.99,100)/100,252)};

@@ -20,6 +20,7 @@ test('advanced workspace calculates, clones, compares and exports without touchi
  await expect(page.getByRole('heading',{name:'전략 실험실',exact:true})).toBeVisible();
  const before=await page.evaluate(()=>localStorage.getItem('us-stock-lab.account.v1'));
  await page.getByRole('button',{name:'심화 전략 A 계산'}).click();
+ await expect(page.getByRole('alert')).toHaveCount(0);
  await expect(page.getByRole('region',{name:'전문 성과 분석'})).toContainText('Sharpe');
  await page.getByRole('button',{name:'다른 전략으로 복제'}).click();await page.getByRole('button',{name:'전략 B',exact:true}).click();
  await page.getByText('심화 조건 · 비용 및 벤치마크',{exact:true}).click();await page.getByLabel('리밸런싱').selectOption('monthly');await page.getByRole('button',{name:'심화 전략 B 계산'}).click();

@@ -3,8 +3,11 @@ import {mkdirSync} from 'node:fs';
 import {accountKey} from '../src/accountStore';
 
 const url='/?ux3=1';
-test('UX3 stays opt-in and old BT1 interface remains available',async({page})=>{
+test('UX3 is the approved default while old BT1 remains available via explicit rollback',async({page})=>{
  await page.goto('/#backtest');
+ await expect(page.getByRole('region',{name:'UX3 디자인 데모 선택'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'백테스팅 전략 입력'})).toBeVisible();
+ await page.goto('/?ux3=0#backtest');
  await expect(page.getByRole('region',{name:'UX3 디자인 데모 선택'})).toHaveCount(0);
  await expect(page.getByRole('region',{name:'설정 A'})).toBeVisible();
  await page.goto(url+'#backtest');

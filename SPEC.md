@@ -1,6 +1,6 @@
 # US Stock Lab 계약
 
-## UX3-R0 대규모 UI 개편 계획 (아직 UI 미구현)
+## UX3-R0 대규모 UI 개편 계획 (2026-12-02 당시 기록)
 - **추가 확정 요구**: R1~R6에 독립 UI용 가상 데이터 시연 모드를 포함한다. 고정 시드 S0~S7(빈/보유/다량/현금/손실/백테스팅/시장/오류), 읽기 전용 개발 Preview·명시적 데모 라벨·시나리오 선택기, 실제 계좌·원장·localStorage/IndexedDB·Supabase·학습 진도 비변경, PC/모바일·해제/재진입 QA 필수. 상세: [UX3 마스터플랜](docs/design/UX3_GLOBAL_REDESIGN_MASTERPLAN_20261202.md#4a-ux3-데모-데이터--화면-시연-모드--신규-확정-요구). 아직 데모 UI/fixture 구현 전.
 - 백테스팅 기능 확장은 동결하고 기본 전략 구성·실행·결과 중심의 단일 입구로 UX 정리, 심화 A/B·AN2 지표는 선택형 공개. 홈/시장/포트폴리오/분석실/학습의 고유 역할 및 필요한 그래프 유지. 재사용 디자인 토큰, 모바일/접근성, CSS 범위, 사용자 승인+CI+Codex+실물 화면 확인 게이트를 [UX3 마스터플랜](docs/design/UX3_GLOBAL_REDESIGN_MASTERPLAN_20261202.md)에 기록. 실데이터/원장/금융 로직 변경 금지.
 
@@ -351,7 +351,7 @@ Only NVDA's financial tab offers the AMD peer reference. A period mismatch displ
 Market and instrument-detail currency buttons use the existing account-scoped display currency context. Supported instrument prices remain synthetic and use the same display conversion as home and portfolio. Order execution, ledgers, SEC financial data and external chart currency stay independent.
 
 ## UX3-R1/R2 개발 플래그 및 데이터 격리 (2026-12-02)
-- 실험 진입: 개발 브랜치의 ?ux3=1. 운영 기본 경로 및 이전 BT1/BT2 계산 엔진은 유지한다.
+- 초기 R1/R2 브랜치의 실험 진입은 ?ux3=1이었으며, 릴리스 후보에서 UX3가 기본 UI로 승격됐다. ?ux3=0으로 이전 BT1/BT2 화면을 확인할 수 있다.
 - S0~S7 디자인 fixture는 고정 데이터이며 화면 메모리에만 존재하고 가격, 계좌, 로컬 원장, 인증, 학습진도 및 서버에 쓰지 않는다. 명시적 선택과 시연 중 출처 표시가 필수이며 새로고침 시 데모가 해제된다.
 - R2 통합 백테스팅은 기존 BT2 계산 함수와 전문 지표를 변경하지 않고 재사용한다. 기본에는 종목/비중, 날짜, 투자금/월납입, 포트폴리오 가져오기, 4개 KPI와 수익률 차트만 우선 제시한다. A/B와 비용, 리밸런싱, 전문 분석은 심화에서 선택한다.
 - 시연 중 계좌 가져오기와 내보내기를 비활성화한다. 다른 탭은 현재 R1 단계에서 별도의 읽기 전용 UI fixture preview만 제공하며 실화면 데이터 주입은 R3~R5까지 금지한다.
@@ -360,6 +360,6 @@ Market and instrument-detail currency buttons use the existing account-scoped di
 
 ## UX3-R1/R2 기본 노출 계약 (2026-12-02 릴리스 후보)
 - 운영 기본 UI는 UX3 공통 스타일과 통합 백테스팅을 사용한다. `?ux3=0`은 UX3 UI만 이전 화면으로 되돌리는 비교/복구 경로다. `?ui=legacy`와 `VITE_UI_REFERENCE=1`은 기존 레거시 UI 회귀용으로 유지한다.
-- `?ux3=1`은 UX3 강제 선택 링크로 계속 동작한다. S0~S7 데모 시나리오 선택 상태는 브라우저 메모리에만 있고 새로고침 시 종료되며 계좌/원장/학습 기록과 분리한다.
+- `?ux3=1`은 UX3 강제 선택 링크로 계속 동작한다. S0~S7 데모 시나리오는 별도 미리보기 빌드(`VITE_UX3_DEMO=true`)에서만 노출한다. 일반 운영 빌드는 데모 선택기를 숨긴다. 시연 선택은 메모리 전용이며 계좌/원장/학습 기록과 분리한다.
 - 기존 BT1/BT2 이전 화면 회귀 테스트는 `?ux3=0`이나 역사적 reference build를 통해 보존한다. 신규 기본 UI와 고급 지표·A/B 비교 회귀는 UX3 테스트로 검증한다.
 - 실제 시장 데이터 공급/라이선스는 여전히 차단되며, 디자인 데모와 합성 백테스트는 실제 시세가 아니다.

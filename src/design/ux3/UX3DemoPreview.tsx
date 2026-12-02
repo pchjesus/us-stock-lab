@@ -20,6 +20,7 @@ export function UX3DemoBar({scenario,onChange}:{scenario:UX3ScenarioId|null;onCh
   <option value="">실제 화면 보기 (데모 종료)</option>
   {UX3_DEMO_FIXTURES.map(item=><option key={item.id} value={item.id}>{item.id} · {item.title}</option>)}
  </select></label>
+ {scenario==='S5'&&<a className="ux3-demo-jump" href="#backtest">A/B 백테스팅 시연으로 이동</a>}
  {scenario&&<button type="button" onClick={()=>onChange(null)}>시연 종료</button>}
  {scenario&&<p className="ux3-demo-source" role="status">{UX3_DEMO_SOURCE} · 모든 거래/저장/전송 작업 차단</p>}
  </div>;

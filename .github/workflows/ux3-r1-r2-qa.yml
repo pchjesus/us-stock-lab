@@ -9,6 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      VITE_ENABLE_MANUAL_TRADING: 'false'
+      VITE_ENABLE_MARKET_FX: 'true'
+      VITE_ENABLE_TREASURY_STATS: 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,10 +24,8 @@ jobs:
       - run: npm ci
       - name: Check whitespace and diff
         run: git diff --check HEAD~1 HEAD
-      - name: Build without remote-provider credentials
+      - name: Build with production UI feature flags (without provider credentials)
         run: npm run build
-        env:
-          VITE_ENABLE_MANUAL_TRADING: 'false'
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
       - name: Configure Chromium executable

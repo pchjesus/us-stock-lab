@@ -16,7 +16,7 @@ test('UX3 stays opt-in and old BT1 interface remains available',async({page})=>{
  await expect(analysis).not.toHaveAttribute('aria-current','page');
  await expect(tools).toHaveAttribute('aria-current','page');
 });
-test('Basic-first calculator preserves valid zero monthly contribution and produces four KPIs and chart',async({page})=>{
+test('Basic-first calculator preserves valid zero monthly contribution and produces four KPIs and chart',async({page},testInfo)=>{
  await page.goto(url+'#backtest');
  const input=page.getByRole('region',{name:'백테스팅 전략 입력'});
  await expect(input.getByLabel('백테스팅 월 적립금')).toHaveValue('0');
@@ -25,6 +25,8 @@ test('Basic-first calculator preserves valid zero monthly contribution and produ
  const result=page.getByRole('region',{name:'백테스팅 계산 결과'});
  for(const metric of ['최종 평가액','누적 납입액','기간 수익률 (TWR)','최대 낙폭 (MDD)'])await expect(result.getByText(metric,{exact:true})).toBeVisible();
  await expect(result.getByRole('img',{name:'합성 전략 누적 수익률 공통 축'})).toBeVisible();
+ mkdirSync('work/ux3-r1-r2/captures',{recursive:true});
+ await page.screenshot({path:'work/ux3-r1-r2/captures/R2-basic-'+testInfo.project.name+'.png',fullPage:true});
  await input.getByRole('button',{name:/심화 설정/}).click();
  await expect(input.getByText('전략 B와 비교하기')).toBeVisible();
  await input.getByRole('checkbox',{name:'전략 B와 비교하기'}).check();
@@ -32,6 +34,7 @@ test('Basic-first calculator preserves valid zero monthly contribution and produ
  await input.getByRole('button',{name:/백테스트 계산/}).click();
  await expect(result.getByText('전략 B',{exact:true})).toBeVisible();
  await expect(result.getByRole('img',{name:'합성 전략 누적 수익률 공통 축'})).toBeVisible();
+ await page.screenshot({path:'work/ux3-r1-r2/captures/R2-advanced-'+testInfo.project.name+'.png',fullPage:true});
 });
 test('S0-S7 fixtures remain session-only, render safely and never change synthetic account',async({page},testInfo)=>{
  const document=JSON.stringify({version:1,generation:'ux3-protected',trades:[]});

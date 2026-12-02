@@ -16,6 +16,9 @@ jobs:
       VITE_ENABLE_MANUAL_TRADING: 'false'
       VITE_ENABLE_MARKET_FX: 'true'
       VITE_ENABLE_TREASURY_STATS: 'true'
+      # Valid mock-only origin for intercepted reference-card Edge Function requests.
+      # Do not configure production Supabase credentials in this QA workflow.
+      VITE_SUPABASE_URL: https://ux3-fixture.supabase.co
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,8 +51,8 @@ jobs:
       - name: Restore historical baseline and run legacy UI regression
         run: |
           VITE_UI_REFERENCE=1 npm run build
-          npx playwright test tests/backtest.spec.ts --workers=2
-          npx playwright test --workers=2 --grep-invert 'UX3 stays|Basic-first calculator|S0-S7 fixtures'
+          npx playwright test tests/backtest.spec.ts tests/market-data.spec.ts tests/reference-cards.spec.ts --workers=2
+          npx playwright test --workers=2 --grep-invert 'UX3 is|Basic-first calculator|S0-S7 fixtures'
       - name: Upload UX3 screenshots
         if: always()
         uses: actions/upload-artifact@v4

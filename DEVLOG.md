@@ -1,5 +1,7 @@
 # 개발 기록
 
+- D1-D 초기 CI #46809631088: 72 EOD 및 26/18/20 UI 비교 PASS, 신규 8 PASS/2 FAIL. 실패 로그에서 실제 option disabled 속성은 존재했으나 Playwright toBeDisabled 판정 불일치. native disabled 속성과 DOM property를 둘 다 확인하도록 테스트 수정. 재검증 대기.
+
 ## 2026-12-02 · D1-D 후보 탐색/시총 계약 (개발 브랜치)
 - PR #60 Codex P2 수정 HEAD 9deff36bfc35973c3c27530e2c3f9882aefaa5c3 위에 스택 브랜치로 후보 검색/거래소 필터/전체 보기/안정 정렬 및 페이지, fixture 시총 계약, 50,000개/PC/mobile 테스트와 no-deploy CI 추가. 실자료·시총 권리 미확보, 시총 UI 비활성, 기존 계좌/지원 종목/가격/main/Pages 불변. CI/Codex 미확인.
 

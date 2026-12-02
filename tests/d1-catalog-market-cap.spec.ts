@@ -44,7 +44,7 @@ test('candidate UI browse, filter, sort, reset and unavailable market cap remain
  await page.getByRole('button',{name:'전체 후보 둘러보기'}).click();await expect(page.locator('.candidate-row')).toHaveCount(50);
  await page.getByLabel('후보 거래소 필터').selectOption('NYSE');await expect(page.locator('.candidate-row')).toHaveCount(5);
  await page.getByLabel('후보 정렬').selectOption('symbol-desc');await expect(page.locator('.candidate-row').first()).toContainText('ZZZ');
- await expect(page.getByLabel('후보 정렬').locator('option[value="cap-desc"]')).toBeDisabled();
+ for(const value of ['cap-desc','cap-asc']){const option=page.getByLabel('후보 정렬').locator('option[value="'+value+'"]');await expect(option).toHaveAttribute('disabled','');expect(await option.evaluate((el:HTMLOptionElement)=>el.disabled)).toBe(true);}
  await page.locator('.candidate-row').first().click();const detail=page.getByRole('region',{name:'읽기 전용 후보 상세'});await expect(detail).toContainText('시가총액');await expect(detail).toContainText('미제공');await expect(detail.locator('button,[href^="#stock"]')).toHaveCount(0);
  await page.getByRole('button',{name:'후보 필터 초기화'}).click();await expect(page.locator('.candidate-row')).toHaveCount(0);await expect(page.getByLabel('후보 거래소 필터')).toHaveValue('');await expect(detail).toHaveCount(0);
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);}

@@ -94,7 +94,7 @@ export function UX3Backtest({view,manual,demo=false}:{view:AccountView;manual:bo
     <h3>투자 종목과 비중</h3>
     <div className="ux3-bt-weights">
      {visible.map(({name,i})=><label key={name}>{name==='현금'?'현금 비중':name+' 비중'} (%)
-      <input aria-label={(active?'B':'A')+' '+name+' 비중'} inputMode="decimal" value={form.weights[i]} onChange={e=>update('weights',form.weights.map((w,index)=>index===i?e.target.value:w))}/></label>)}
+      <input aria-label={(active?'B':'A')+' '+name+' 비중'} inputMode="decimal" value={form.weights[i]} onChange={e=>{if(i<symbols.length)setAdded(previous=>previous.includes(i)?previous:[...previous,i]);update('weights',form.weights.map((w,index)=>index===i?e.target.value:w))}}/></label>)}
     </div>
     {available.length>0&&<label className="ux3-bt-add">종목 추가
      <select aria-label="백테스팅 종목 추가" value="" onChange={e=>{const i=Number(e.target.value);if(Number.isInteger(i)&&i>=0&&i<symbols.length)setAdded(old=>old.includes(i)?old:[...old,i])}}>

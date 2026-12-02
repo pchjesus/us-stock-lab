@@ -51,7 +51,7 @@ const uiParams=new URLSearchParams(window.location.search);
 const approvedUi=uiParams.get('ui')===null&&import.meta.env.VITE_UI_REFERENCE!=='1';
 const previewUiV1=approvedUi||uiParams.get('ui')==='v1';
 // Opt-in, ephemeral UI experiment. Never persist demo selections.
-const ux3Enabled=previewUiV1&&uiParams.get('ux3')==='1';
+const ux3Enabled=previewUiV1&&(uiParams.get('ux3')==='1'||(import.meta.env.DEV&&uiParams.get('ux3')!=='0'));
 // Approved three-screen journey is the production default; explicit journeyLab=0 keeps comparison routes available.
 const journeyLab=previewUiV1&&(uiParams.get('journeyLab')==='1'||(approvedUi&&uiParams.get('journeyLab')!=='0'));
 const tabs=[['home','홈','◫'],['market','시장','↗'],['portfolio','포트폴리오','▤'],['learn','학습','◷'],['settings','설정','⚙']] as const;

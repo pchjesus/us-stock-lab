@@ -10,7 +10,7 @@ const fixture=JSON.stringify({version:1,generation:'analysis-ui-v2',trades:[
  {id:'voo-v2',symbol:'VOO',side:'buy',quantity:5,price:prices.VOO,time:'2026-11-01T02:00:00Z'},
  {id:'schd-v2',symbol:'SCHD',side:'buy',quantity:12,price:prices.SCHD,time:'2026-11-01T03:00:00Z'}
 ]});
-const base='/?journeyLab=0&portfolioLab=1&analysisLab=1&backtestImport=1';
+const base='/?ux3=0&journeyLab=0&portfolioLab=1&analysisLab=1&backtestImport=1';
 function accountFromFixture(){return (JSON.parse(fixture) as {trades:Parameters<typeof applyTrade>[1][]}).trades.reduce(applyTrade,emptyAccount());}
 function seed(page:any){return page.addInitScript(({key,raw}:{key:string;raw:string})=>localStorage.setItem(key,raw),{key:accountKey,raw:fixture});}
 test('pure portfolio preset imports exact current weights and total but never reproduces trades',()=>{

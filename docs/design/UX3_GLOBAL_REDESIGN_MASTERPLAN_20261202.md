@@ -2,7 +2,7 @@
 
 기준: 2026-12-02 · 운영 main `16756485e19c7d5ac25149e5d3c33664454abae4` · [Pages 배포 성공](https://github.com/pchjesus/us-stock-lab/actions/runs/46829500183) · [통합 QA SUCCESS](https://github.com/pchjesus/us-stock-lab/actions/runs/46828867162).
 
-**상태: UX3-R0 코드 구조 감사·로드맵 작성. 실제 UX3 화면 변경은 아직 구현/배포하지 않음.**
+**현재 상태(2026-12-02): UX3-R0 감사 완료, R1/R2 코드 구현 및 별도 미리보기 개발. 운영 반영은 검증·승인과 Pages 성공 확인 후 확정한다.**
 다음 릴리스부터는 BT2/AN2 기능 확장을 우선하지 않고, 핵심 사용성·UI 리팩터링·소규모 파일럿 안전성으로 전환한다. 기존 BT2-A/B/C와 AN2 계산을 삭제하지 않는다.
 
 ## 1. 현재 코드 기반에서 확인한 문제
@@ -100,3 +100,13 @@
 - US Stock Lab. (2026, December 2). *BT2-B/C + AN2 release candidate* [프로젝트 개발 문서]. GitHub. https://github.com/pchjesus/us-stock-lab/blob/main/docs/backtest/BT2_AN2_RELEASE_20261202.md
 - 디자인 깎기. (2026, November 11). *UI 레이아웃·앱 첫 사용 경험 레퍼런스 아틀라스 v0.1* [연구 노트]. GitHub. https://github.com/pchjesus/design-kkakgi/blob/main/references/UI_LAYOUT_FIRST_USE_ATLAS_v0.1_20261111.md
 - 디자인 깎기. (2026, November 13). *데이터 시각화·검색 경험 연구 아틀라스 v0.1* [연구 노트]. GitHub. https://github.com/pchjesus/design-kkakgi/blob/main/references/UI_DATA_VISUALIZATION_SEARCH_ATLAS_v0.1_20261113.md
+
+
+## 2026-12-02 후속 개발 갱신 — UX3-R1/R2 구현 검증 및 R3 준비
+- PR #67 개발 브랜치에서 R1 공통 스타일·선택형 시연 S0~S7, R2 단일 백테스팅 UI(기본/심화) 구현. 금융 계산 엔진과 계좌 시스템은 보존.
+- 초기 배포 후보의 기본 표시를 UX3로 승격하고, `?ux3=0`을 즉시 UI 비교·롤백용으로 보존한다. 실제 UX3 데모 선택기는 일반 운영 화면에서 숨기고 `VITE_UX3_DEMO=true`로 빌드한 별도 Pages `/preview/ux3-r1-r2/` 경로에서만 노출한다. 데모 시나리오는 사용자 선택 시에만 표시된다.
+- 검증은 실제 빌드/PC·모바일 시나리오/BT2-AN2/승인 UI/이전 전체 회귀/Pages 배포 성공을 기준으로 판정한다. 통과 및 운영 반영 전 완료 표현을 금지한다.
+- R3는 홈·시장·포트폴리오·분석실 네 화면에서 역할을 유지하면서 실제 컴포넌트에 읽기 전용 S0~S4·S6 fixture adapter를 연결한다. 데모 도구는 R1 선택기를 재사용하며 시각과 금융 상태를 분리한다.
+- R4는 종목 상세 중심: 차트·가격·재무 정보 출처의 위계와 정보 접근성 정비.
+- R5는 학습/체험/뉴스/설정: 단계별 정보량과 모바일 가독성 개선.
+- R6는 전체 시각 QA·320~1600px·금융/인증 불변·접근성·CSS 중복과 성능 측정. 기능 추가보다 출시 안정성을 우선한다.

@@ -8,12 +8,12 @@ import {simulateStrategy,type StrategyResult,type Rebalance} from './engine';
 import {existingSyntheticInput} from './synthetic';
 import {strategyMetrics,type Benchmark} from './metrics';
 import './advanced.css';
-type Form={start:string;end:string;initial:string;monthly:string;weights:string[];rebalance:Rebalance;fee:string;slippage:string;rf:string;benchmark:string};
-const initial=():Form=>({start:dates[0],end:dates.at(-1)!,initial:'10000',monthly:'0',weights:symbols.map((_,i)=>i===0?'100':'0').concat('0'),rebalance:'none',fee:'0',slippage:'0',rf:'0',benchmark:'VOO'});
+export type Form={start:string;end:string;initial:string;monthly:string;weights:string[];rebalance:Rebalance;fee:string;slippage:string;rf:string;benchmark:string};
+export const initial=():Form=>({start:dates[0],end:dates.at(-1)!,initial:'10000',monthly:'0',weights:symbols.map((_,i)=>i===0?'100':'0').concat('0'),rebalance:'none',fee:'0',slippage:'0',rf:'0',benchmark:'VOO'});
 const usd=(n:number)=>formatDisplay(n,'USD'),pct=(n:number)=> (n*100).toFixed(2)+'%';
 function decimal(s:string,min:number,max:number){if(!/^-?\d+(?:\.\d{1,2})?$/.test(s))throw Error('숫자는 소수 둘째 자리까지 입력하세요.');const n=Number(s);if(!Number.isFinite(n)||n<min||n>max)throw Error('입력 범위 오류');return n}
 function download(name:string,body:string,type:string){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-type Output={result:StrategyResult;analysis:ReturnType<typeof strategyMetrics>};
+export type Output={result:StrategyResult;analysis:ReturnType<typeof strategyMetrics>};
 /** Unlike trade price parsing, strategy fee and monthly contribution may be zero. */
 function nonnegativeCents(s:string):number{
  if(!/^\d+(?:\.\d{1,2})?$/.test(s))throw Error('금액은 0 이상의 센트 단위 숫자여야 합니다.');
@@ -22,7 +22,7 @@ function nonnegativeCents(s:string):number{
  if(cents>BigInt(Number.MAX_SAFE_INTEGER))throw Error('금액 범위 초과');
  return Number(cents);
 }
-function calculate(f:Form):Output{
+export function calculate(f:Form):Output{
  const w=parseScenario(f.weights),active=symbols.filter((_,i)=>w[i]>0),ids=active.length?active:[symbols[0]];
  const r=simulateStrategy(existingSyntheticInput(ids),{start:f.start,end:f.end,initialCents:parseCents(f.initial),monthlyCents:nonnegativeCents(f.monthly),allocations:ids.map(id=>({id,bps:w[symbols.indexOf(id)]})),cashBps:w.at(-1)!,rebalance:f.rebalance,feeCents:nonnegativeCents(f.fee),slippageBps:Math.round(decimal(f.slippage,0,99.99)*100)});
  const input=existingSyntheticInput([f.benchmark]);
@@ -31,7 +31,7 @@ function calculate(f:Form):Output{
 }
 const percentages=new Set(['TWR','MDD','XIRR','CAGR','Volatility','Alpha','Tracking Error']);
 const labels:Record<string,string>={TWR:'기간 수익률',MDD:'최대 낙폭',XIRR:'현금흐름 연환산 수익률',CAGR:'단순 연복리',Volatility:'연환산 변동성',Sharpe:'샤프 비율',Sortino:'소르티노 비율',Beta:'베타',Alpha:'연환산 알파 (산술)',Correlation:'상관계수','Tracking Error':'추적오차','Information Ratio':'정보비율'};
-function Chart({a,b,benchmark}:{a:Output|null;b:Output|null;benchmark:boolean}){
+export function Chart({a,b,benchmark}:{a:Output|null;b:Output|null;benchmark:boolean}){
  if(!a&&!b)return null;
  const first=a??b!,same=!a||!b||a.result.points.length===b.result.points.length&&a.result.points.every((p,i)=>p.date===b.result.points[i].date);
  if(!same)return <p role="status">기간이 달라 공통 축 비교를 생략했어. 같은 날짜로 계산해 봐.</p>;

@@ -16,7 +16,7 @@ test('zero variance and short history do not invent risk metrics; initial costs 
  const short=simulateStrategy({kind:'synthetic',series:[{id:'A',points:flat.slice(0,2)}]},{...c,end:days[1]});expect(strategyMetrics(short,null,0,252).metrics.Volatility.value).toBeNull();
 });
 test('advanced workspace calculates, clones, compares and exports without touching existing account',async({page})=>{
- await page.goto('/#backtest');await page.getByRole('button',{name:'심화 전략 실험실 열기'}).click();
+ await page.goto('/?ux3=0#backtest');await page.getByRole('button',{name:'심화 전략 실험실 열기'}).click();
  await expect(page.getByRole('heading',{name:'전략 실험실',exact:true})).toBeVisible();
  const before=await page.evaluate(()=>localStorage.getItem('us-stock-lab.account.v1'));
  await page.getByRole('button',{name:'심화 전략 A 계산'}).click();

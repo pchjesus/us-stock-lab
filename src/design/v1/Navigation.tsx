@@ -28,7 +28,7 @@ const navigation:NavEntry[]=[
  {href:'#home',label:'홈',icon:'home',matches:r=>r==='home'},
  {href:'#market',label:'시장 탐색',icon:'compass',matches:r=>r==='market'||r==='indices'||r.startsWith('stock/')||r==='calendar'||r==='news'},
  {href:'#portfolio',label:'내 포트폴리오',icon:'wallet',matches:r=>r==='portfolio'},
- {href:'#portfolio/analysis',label:'분석실',icon:'chart',matches:r=>r==='portfolio/analysis'||r==='backtest'},
+ {href:'#portfolio/analysis',label:'분석실',icon:'chart',matches:r=>r==='portfolio/analysis'},
  {href:'#learn',label:'학습',icon:'book',matches:r=>r==='learn'||r.startsWith('learn/')}
 ];
 const tools:NavEntry[]=[

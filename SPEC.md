@@ -349,3 +349,10 @@ Only NVDA's financial tab offers the AMD peer reference. A period mismatch displ
 ### UX4-F4 currency selection
 
 Market and instrument-detail currency buttons use the existing account-scoped display currency context. Supported instrument prices remain synthetic and use the same display conversion as home and portfolio. Order execution, ledgers, SEC financial data and external chart currency stay independent.
+
+## UX3-R1/R2 개발 플래그 및 데이터 격리 (2026-12-02)
+- 실험 진입: 개발 브랜치의 ?ux3=1. 운영 기본 경로 및 이전 BT1/BT2 계산 엔진은 유지한다.
+- S0~S7 디자인 fixture는 고정 데이터이며 화면 메모리에만 존재하고 가격, 계좌, 로컬 원장, 인증, 학습진도 및 서버에 쓰지 않는다. 명시적 선택과 시연 중 출처 표시가 필수이며 새로고침 시 데모가 해제된다.
+- R2 통합 백테스팅은 기존 BT2 계산 함수와 전문 지표를 변경하지 않고 재사용한다. 기본에는 종목/비중, 날짜, 투자금/월납입, 포트폴리오 가져오기, 4개 KPI와 수익률 차트만 우선 제시한다. A/B와 비용, 리밸런싱, 전문 분석은 심화에서 선택한다.
+- 시연 중 계좌 가져오기와 내보내기를 비활성화한다. 다른 탭은 현재 R1 단계에서 별도의 읽기 전용 UI fixture preview만 제공하며 실화면 데이터 주입은 R3~R5까지 금지한다.
+- R1/R2는 개발 브랜치 no-deploy CI, PC/모바일 시각 검토, 사용자 승인 전 main 또는 Pages 운영 배포 금지.

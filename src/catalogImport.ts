@@ -19,10 +19,38 @@ export async function parseCatalogImport(bytes:Uint8Array):Promise<LocalCatalog>
  if(await payloadHash(p)!==data.sha256)throw Error('파일 무결성 해시가 일치하지 않습니다.');
  return data as LocalCatalog;
 }
-export function catalogPage(entries:readonly CatalogEntry[],query:string,page:number,pageSize=50){
+export type CatalogSort='relevance'|'symbol-asc'|'symbol-desc'|'name-asc'|'exchange-asc';
+export interface CatalogOptions {sort?:CatalogSort;exchange?:string; browseAll?:boolean}
+const compare=(a:string,b:string)=>a<b?-1:a>b?1:0;
+const stable=(a:CatalogEntry,b:CatalogEntry)=>compare(a.symbol,b.symbol)||compare(a.exchange,b.exchange)||compare(a.id,b.id);
+/** Filter/sort the full read-only candidate set before paging. Never grants trading eligibility. */
+export function catalogPage(entries:readonly CatalogEntry[],query:string,page:number,pageSize=50,options:CatalogOptions={}){
  const limit=[25,50,100,200].includes(pageSize)?pageSize:50;
  const safePage=Number.isSafeInteger(page)&&page>=0?page:0;
- const q=query.trim().toLocaleUpperCase('en-US');if(!q)return {total:0,entries:[] as CatalogEntry[]};
- const buckets:CatalogEntry[][]=[[],[],[]];for(const e of entries){const s=e.symbol.toUpperCase();if(s===q)buckets[0].push(e);else if(s.includes(q))buckets[1].push(e);else if(e.name.toLocaleUpperCase('en-US').includes(q))buckets[2].push(e);}
- const all=buckets.flat();return {total:all.length,entries:all.slice(safePage*limit,safePage*limit+limit)};
+ const q=query.trim().toLocaleUpperCase('en-US');
+ if(!q&&options.browseAll!==true)return {total:0,entries:[] as CatalogEntry[]};
+ const sort=options.sort??'relevance';
+ const buckets:CatalogEntry[][]=[[],[],[]];
+ for(const e of entries){
+  if(e.searchable!==true||options.exchange&&e.exchange!==options.exchange)continue;
+  const s=e.symbol.toUpperCase();
+  if(!q||s===q)buckets[0].push(e);else if(s.includes(q))buckets[1].push(e);else if(e.name.toLocaleUpperCase('en-US').includes(q))buckets[2].push(e);
+ }
+ let all:CatalogEntry[];
+ if(sort==='relevance'){
+  // Preserve exact-symbol > partial-symbol > company-name precedence; deterministic ties.
+  for(const bucket of buckets)bucket.sort(stable);
+  all=buckets.flat();
+ }else{
+  all=buckets.flat();
+  all.sort((a,b)=>{
+   if(sort==='symbol-desc')return compare(b.symbol,a.symbol)||stable(a,b);
+   if(sort==='name-asc')return compare(a.name.toUpperCase(),b.name.toUpperCase())||stable(a,b);
+   if(sort==='exchange-asc')return compare(a.exchange,b.exchange)||stable(a,b);
+   return stable(a,b);
+  });
+ }
+ // Avoid unsafe multiplication for adversarial page values.
+ const offset=safePage>Math.floor(all.length/limit)?all.length:safePage*limit;
+ return {total:all.length,entries:all.slice(offset,offset+limit)};
 }

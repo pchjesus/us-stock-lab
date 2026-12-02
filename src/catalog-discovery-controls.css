@@ -1,0 +1,7 @@
+.candidate-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-block:10px}
+.candidate-filters .ui-field{min-width:0;flex:1 1 150px}
+.candidate-filters select{width:100%;min-width:0;max-width:100%}
+.candidate-filters .ui-actions{flex:1 1 240px;display:flex;flex-wrap:wrap;gap:8px}
+.candidate-filters .ui-actions button{white-space:normal;min-width:0}
+.candidate-cap-note{font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:520px){.candidate-filters .ui-field{flex:1 1 100%}.candidate-filters .ui-actions{flex:1 1 100%}}

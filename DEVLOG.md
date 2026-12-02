@@ -1,5 +1,31 @@
 # 개발 기록
 
+## 2026-12-02 · 통합 QA 수정
+- 통합 PR #63 최초 CI #46822434021에서 focused UI 24/26 통과(PC/모바일 2 실패): 0월납입/0수수료를 양수 전용 parseCents로 파싱한 오류 수정. CI 재실행 필요. 운영 반영 전 확인.
+
+
+## 2026-12-02 · BT2-B/C + AN2 릴리스 후보
+- D1-D 640/642 기존 회귀에서 불완전 fixture 수정(searchable:true, tradeEligible:false). BT2-A TS7006 수정. 심화 작업실·오프라인 기업행위 정산·전문 성과분석 추가. CI/Codex 검증 미확인, main/Pages 보류.
+
+## 2026-12-02 · BT2-A 범용 계산 엔진 (개발 브랜치)
+- PR #60 P2 수정 후 Actions SUCCESS 및 Codex 0 findings. D1-D option matcher 수정 HEAD b924d5d6a68dc94e299108d9038e26182db0b4cb 위에 스택 브랜치로 범용 합성/fixture 계산 엔진, 기존 가격 adapter, 7개 테스트 및 no-deploy CI 추가. D1-D 재검증/BT2-A CI·Codex 결과 미확인. UI/계좌/실데이터/DB/main/Pages 불변.
+
+- D1-D 초기 CI #46809631088: 72 EOD 및 26/18/20 UI 비교 PASS, 신규 8 PASS/2 FAIL. 실패 로그에서 실제 option disabled 속성은 존재했으나 Playwright toBeDisabled 판정 불일치. native disabled 속성과 DOM property를 둘 다 확인하도록 테스트 수정. 재검증 대기.
+
+## 2026-12-02 · D1-D 후보 탐색/시총 계약 (개발 브랜치)
+- PR #60 Codex P2 수정 HEAD 9deff36bfc35973c3c27530e2c3f9882aefaa5c3 위에 스택 브랜치로 후보 검색/거래소 필터/전체 보기/안정 정렬 및 페이지, fixture 시총 계약, 50,000개/PC/mobile 테스트와 no-deploy CI 추가. 실자료·시총 권리 미확보, 시총 UI 비활성, 기존 계좌/지원 종목/가격/main/Pages 불변. CI/Codex 미확인.
+
+- D1-B2/C Codex P2 (#60 discussion_r4764698047): 지연 loader 완료 시 TTL 만료 항목을 LRU 퇴출 전에 제거. 호출 예산 소진 재현 테스트 추가. 재검증 미확인.
+
+## 2026-12-02 · D1-B2/C 묶음 오프라인 구현 (개발 브랜치)
+- D1-B1 HEAD b51bc69의 Codex 0 findings, build/EOD/승인 UI/비교 회귀 PASS 확인. 전체 회귀는 착수 시 실행 중. 별도 스택 브랜치에 기업행위 manifest 및 다종목 입력 게이트, fixture 요청 파이프라인과 테스트, no-deploy CI 추가. 이번 CI 및 Codex 결과 미확인. 실제 시장/계좌/UI/DB/main/Pages 변경 없음.
+
+## 2026-12-02 · D1-B1 역사 가격 커버리지 (개발 브랜치)
+- D1-A HEAD 8f5af7c의 Actions #46662590507 SUCCESS 및 Codex 0 findings 확인. D1-A를 main에 병합하지 않고 그 위 독립 브랜치로 작업. 공급자 공개 문서 재확인(실제 표시 권리 미확보), fixture 전용 역사 커버리지 계약·경계 테스트·독립 CI 추가. D1-B1 CI 및 Codex 결과는 미확인. 실제 데이터/API/계좌/UI/DB/main/Pages 변경 없음.
+
+## 2026-12-01 · D1-A 오프라인 EOD 기반 (개발 브랜치)
+- 최신 운영 main 4437ed824dcd1a1c25f012b54f28593933d854a4에서 기존 PR #5~#7의 독립 EOD 코어·가상 어댑터·예산 모듈 및 테스트를 선별 계승. UTC 소수초 검증과 식별자의 엄격한 boolean 검사 보완. 별도 QA workflow 추가. 실제 공급자·가격·계정·DB·운영 UI 변경 없음. 검증은 Actions 실행 결과 확인 전까지 미완료. 상세: docs/market-data/D1_A_FOUNDATION_20261201.md.
+
 ## 2026-11-17 · UX5-C 브라우저 학습 진도·오답 복습 (개발 브랜치)
 - 기존 10개 학습 단원과 퀴즈 문항을 보존하면서 브라우저 로컬 학습 프로필의 완료·현재 선택 정답률·오답 복습·이어서 학습 UI를 구현했다. 로그인/비로그인 기록 분리, 2단계 초기화, 유효한 문항만 복원, 금융 데이터 미변경 원칙을 적용했다. docs/learning/UX5_C_PROGRESS.md에 계약을 기록했다. GitHub Actions #44086822459에서 Pages build·학습 44/44·전체 UI 426/426·Auth 54/54·Release 6/6·UX0 3/3 PASS. 키보드 링크 하단 스크롤 여백 보완 후 검증했고 임시 QA workflow 제거. main/Pages 미변경.
 

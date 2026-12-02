@@ -42,7 +42,7 @@ export function JourneyAnalysis({view,manual=false}:{view:AccountView;manual?:bo
    <section id={'journey-panel-'+tool} role="tabpanel" aria-labelledby={'journey-tab-'+tool} className="journey-analysis-panel">
     {tool==='allocation'?(count===0?<div className="journey-state journey-no-positions"><h2>현재는 분석할 보유 종목이 없어.</h2><p>현금만 있는 계좌야. 종목을 추가한 다음 비중·집중도를 확인하거나, 성과 데이터 탭에서 별도 CSV를 분석할 수 있어.</p><a href="#market">기업·ETF 탐색하기 ↗</a></div>:<div className="journey-analysis-grid"><Distribution rows={data.rows} metrics={data.metrics} total={data.summary.total}/><Concentration metrics={data.metrics} hasPositions={true}/></div>):
      tool==='scenario'?(count===0?<div className="journey-state journey-no-positions"><h2>비중을 비교할 종목이 아직 없어.</h2><p>시장 탐색에서 가상 매수한 종목이 있으면, 현재 비중과 새로운 구성안을 바로 비교할 수 있어.</p><a href="#market">종목 살펴보기 ↗</a></div>:<Sandbox key={snapshot} rows={data.rows} metrics={data.metrics} modeKey={view.modeKey}/>):
-     <div className="journey-csv-study"><div className="journey-study-notice"><h2>과거 성과는 별도 데이터로 검증해.</h2><p>{unavailableHistory.reason} 계좌의 과거 수익률·MDD·샤프를 추정하지 않아. 아래 CSV는 업로드한 자료만 브라우저 안에서 분석하고 현재 계좌와 합치지 않아.</p></div><HistoryPanel key={view.modeKey}/></div>}
+     <div className="journey-csv-study"><div className="journey-study-notice"><h2>과거 성과는 별도 데이터로 검증해.</h2><p>{unavailableHistory.reason} 계좌의 과거 수익률·MDD·샤프를 추정하지 않아. 아래 CSV는 업로드한 자료만 브라우저 안에서 분석하고 현재 계좌와 합치지 않아.</p></div><HistoryPanel key={view.modeKey}/><p>합성 백테스팅 결과의 샤프·소르티노·베타·알파 등은 <a href="#backtest">백테스팅의 심화 전략 실험실</a>에서 분석할 수 있어.</p></div>}
    </section>
   </>}
   <p className="journey-legal">현재 계좌·주문·원장은 이 화면에서 변경되지 않아. 합성 가격과 사용자 CSV는 실제 투자 성과나 공인 데이터가 아니야.</p>

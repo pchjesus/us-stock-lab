@@ -1,5 +1,11 @@
 # 개발 기록
 
+## 2026-12-02 · UX3-R0 데모 데이터 시연 요구 추가 (문서 전용)
+- 사용자 승인에 따라 UX3 전체 UI를 빈 화면뿐 아니라 고정 시드의 읽기 전용 가상 데이터(S0~S7)로 시연하도록 R1~R6 로드맵에 배치. 명시적 데모 진입/표시, 실제 계좌·원장·인증·Supabase·브라우저 저장·학습진도 격리, PC/모바일·차트/표/오류/대량 데이터 품질 검증을 R6 QA로 확정. PR #66 문서 변경 후 main 반영 요청. **현재 UI·시연 기능은 미구현, Pages 배포 불필요.**
+
+## 2026-12-02 · UX3-R0 전체 UI 개편 기준 확정 (설계 전용 브랜치)
+- 2026-12-02 운영 main 16756485e19c7d5ac25149e5d3c33664454abae4, Pages #46829500183 성공, 통합 QA #46828867162 성공을 기준으로 9개 주요 화면/스타일 구조·백테스팅 중복 경로를 코드에서 감사. 기능보다 UI 품질 중심으로 전환. R0 마스터플랜/감사 문서 작성 및 이전 로드맵 최신화, 제품 코드/UI/main/배포 미변경. UX3-R1~R6 구현·검증은 별도 작업.
+
 ## 2026-12-02 · Pages concurrency isolation
 - Pages #46829273891(cancelled, 0 jobs) was displaced by concurrent main-triggered legacy preview workflows using the same `pages` group; verified ui-v1/home-v2/market-v2 previews share that group. Set approved Pages workflow group to `pages-approved-release` while preserving full predeploy QA. Real Pages deployment still requires [deploy-pages] title; no UI/finance code changes.
 

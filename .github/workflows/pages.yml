@@ -8,7 +8,8 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
+  # Isolate production release from legacy preview-only workflows sharing 'pages'.
+  group: pages-approved-release
   cancel-in-progress: false
 jobs:
   preview:

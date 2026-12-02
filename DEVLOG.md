@@ -1,5 +1,9 @@
 # 개발 기록
 
+## 2026-12-02 · Pages concurrency isolation
+- Pages #46829273891(cancelled, 0 jobs) was displaced by concurrent main-triggered legacy preview workflows using the same `pages` group; verified ui-v1/home-v2/market-v2 previews share that group. Set approved Pages workflow group to `pages-approved-release` while preserving full predeploy QA. Real Pages deployment still requires [deploy-pages] title; no UI/finance code changes.
+
+
 ## 2026-12-02 · Pages approved UI gate repair
 - main 병합 b56f5a3328611b0c632174a3e9fd67901158332b에서 Pages #46828956316: 배포 전 승인 UI 테스트가 구형 `.home-account`를 기대해 PC/mobile 2개 실패. 기존 승인된 JourneyHome의 `.journey-home` / `계좌 한눈에` region 및 JourneyPortfolio/Analysis 표기로 테스트 계약 갱신. 운영 애플리케이션 구현 미변경. 재배포 PASS 여부 미확인.
 

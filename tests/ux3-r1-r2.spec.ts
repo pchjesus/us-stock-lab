@@ -21,6 +21,10 @@ test('Basic-first calculator preserves valid zero monthly contribution and produ
  const input=page.getByRole('region',{name:'백테스팅 전략 입력'});
  await expect(input.getByLabel('백테스팅 월 적립금')).toHaveValue('0');
  await expect(input.getByText('비중 합계: 100.00%')).toBeVisible();
+ const weight=input.getByLabel('A '+ 'AAPL 비중');
+ await weight.fill('0');
+ await expect(weight).toBeVisible(); // Editing to zero must not remove the focused input.
+ await weight.fill('100');
  await input.getByRole('button',{name:'백테스트 계산',exact:true}).click();
  const result=page.getByRole('region',{name:'백테스팅 계산 결과'});
  for(const metric of ['최종 평가액','누적 납입액','기간 수익률 (TWR)','최대 낙폭 (MDD)'])await expect(result.getByText(metric,{exact:true})).toBeVisible();

@@ -11,10 +11,10 @@ test('UX3 stays opt-in and old BT1 interface remains available',async({page})=>{
  await expect(page.getByRole('heading',{name:'백테스팅',exact:true})).toBeVisible();
  await expect(page.getByRole('region',{name:'설정 A'})).toHaveCount(0);
  await expect(page.getByRole('region',{name:'백테스팅 전략 입력'})).toBeVisible();
- const analysis=page.getByRole('navigation',{name:'주요 메뉴'});
- const tools=page.getByRole('navigation',{name:'도구 및 자료'});
- await expect(analysis.getByRole('link',{name:'분석실'})).not.toHaveAttribute('aria-current','page');
- await expect(tools.getByRole('link',{name:'백테스팅'})).toHaveAttribute('aria-current','page');
+ const analysis=page.locator('.v1-desktop-primary a[href="#portfolio/analysis"]');
+ const tools=page.locator('.v1-desktop-tools a[href="#backtest"]');
+ await expect(analysis).not.toHaveAttribute('aria-current','page');
+ await expect(tools).toHaveAttribute('aria-current','page');
 });
 test('Basic-first calculator preserves valid zero monthly contribution and produces four KPIs and chart',async({page})=>{
  await page.goto(url+'#backtest');

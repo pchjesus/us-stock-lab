@@ -93,9 +93,9 @@ jobs:
         run: |
           mv dist approved-dist
           VITE_UI_REFERENCE=1 npm run build
-      - name: Existing full UI regression (historical reference)
+      - name: Existing full UI regression (historical reference; excludes UX3-only preview tests)
         working-directory: production
-        run: npm test -- --workers=2
+        run: npx playwright test --workers=2 --grep-invert 'UX3 is|Basic-first calculator|S0-S7 fixtures'
       - name: Auth and original account regression
         working-directory: production
         run: VITE_UI_REFERENCE=1 npm run test:auth -- --workers=2

@@ -1,5 +1,8 @@
 # 개발 기록
 
+## 2026-12-02 · BT2-B/C + AN2 릴리스 후보
+- D1-D 640/642 기존 회귀에서 불완전 fixture 수정(searchable:true, tradeEligible:false). BT2-A TS7006 수정. 심화 작업실·오프라인 기업행위 정산·전문 성과분석 추가. CI/Codex 검증 미확인, main/Pages 보류.
+
 ## 2026-12-02 · BT2-A 범용 계산 엔진 (개발 브랜치)
 - PR #60 P2 수정 후 Actions SUCCESS 및 Codex 0 findings. D1-D option matcher 수정 HEAD b924d5d6a68dc94e299108d9038e26182db0b4cb 위에 스택 브랜치로 범용 합성/fixture 계산 엔진, 기존 가격 adapter, 7개 테스트 및 no-deploy CI 추가. D1-D 재검증/BT2-A CI·Codex 결과 미확인. UI/계좌/실데이터/DB/main/Pages 불변.
 

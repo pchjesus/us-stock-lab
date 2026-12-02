@@ -52,10 +52,22 @@ function fixture():AssetHistoryInput{
  const bars:InputBar[]=days.map(d=>({identity,dataKind:'fixture',sessionDateET:d,closeDecimal:'10.00',priceBasis:'raw',adjustmentVersion:'v1',feedScope:'fixture',sourceName:'fixture',sourceUrl:null,observedAtUtc:null,fetchedAtUtc:'2026-11-04T00:00:00Z',licenseRecordId:'fixture',sessionType:'regular',continuity:'verified'}));
  return {request:{start:days[0],end:days[1],nowUtc:'2026-11-04T01:00:00Z',audience:'offline_fixture',identity,basis:'raw',adjustmentVersion:'v1',feedScope:'fixture',calendar:{exchange:'XNAS',version:'v1',days:days.map((d,i)=>({date:d,kind:'session',session:{date:d,closeAtUtc:d+'T21:00:00Z',previousDate:i?days[0]:'2026-10-30',regular:true,early:false}}))},listing:{instrumentId:'F',mappingVersion:'v1',firstSession:'2026-10-30',lastSession:null,version:'v1'},record:null},bars,actions:{instrumentId:'F',mappingVersion:'v1',version:'v1',sourceId:'fixture-actions',dataKind:'fixture',start:days[0],end:days[1],days:days.map(d=>({date:d,coverage:'verified',events:[]}))}};
 }
-test('fixture input revalidates coverage and blocks actual data, adjusted prices and corporate actions',()=>{
+test('fixture input revalidates coverage, rejects actual data and handles whole-share split',()=>{
  const a=fixture(),c=config({start:a.request.start,end:a.request.end,allocations:[{id:'F',bps:10000}]});
  const r=simulateStrategy({kind:'offline-fixture',assets:[a]},c);expect(r.source).toBe('offline-fixture');expect(r.valueCents).toBe(10000);
  expect(()=>simulateStrategy({kind:'offline-fixture',assets:[{...a,bars:a.bars.slice(1)}]},c)).toThrow();
  expect(()=>simulateStrategy({kind:'offline-fixture',assets:[{...a,bars:a.bars.map(b=>({...b,dataKind:'provider'}))}]},c)).toThrow();
- expect(()=>simulateStrategy({kind:'offline-fixture',assets:[{...a,actions:{...a.actions,days:[a.actions.days[0],{...a.actions.days[1],events:[{id:'split',kind:'split',effectiveDate:a.request.end,knownAtUtc:'2026-11-01T00:00:00Z',newShares:2,oldShares:1}]}]}}]},c)).toThrow('기업행위');
+ const split:AssetHistoryInput={...a,bars:[a.bars[0],{...a.bars[1],closeDecimal:'5.00',continuity:'affected'}],actions:{...a.actions,days:[a.actions.days[0],{...a.actions.days[1],events:[{id:'split',kind:'split',effectiveDate:a.request.end,knownAtUtc:'2026-11-01T00:00:00Z',newShares:2,oldShares:1}]}]}};
+ const sr=simulateStrategy({kind:'offline-fixture',assets:[split]},c);expect(sr.points[1].units).toEqual([20]);expect(sr.valueCents).toBe(10000);expect(sr.returnPct).toBeCloseTo(0,12);
+ const reverse:AssetHistoryInput={...split,actions:{...split.actions,days:[split.actions.days[0],{...split.actions.days[1],events:[{id:'reverse',kind:'split',effectiveDate:a.request.end,knownAtUtc:'2026-11-01T00:00:00Z',newShares:1,oldShares:3}]}]}};
+ expect(()=>simulateStrategy({kind:'offline-fixture',assets:[reverse]},c)).toThrow('단주');
+ const adjusted:AssetHistoryInput={...a,request:{...a.request,basis:'split_dividend_adjusted'},bars:a.bars.map(b=>({...b,priceBasis:'split_dividend_adjusted'}))};expect(()=>simulateStrategy({kind:'offline-fixture',assets:[adjusted]},c)).toThrow();
+});
+
+test('dividend entitlement on ex-date is valued but not spendable until pay date; optional reinvest',()=>{
+ const a=fixture(),days=['2026-11-02','2026-11-03','2026-11-04'];
+ const x:AssetHistoryInput={...a,request:{...a.request,end:days[2],nowUtc:'2026-11-05T01:00:00Z',calendar:{...a.request.calendar,days:days.map((d,i)=>({date:d,kind:'session',session:{date:d,closeAtUtc:d+'T21:00:00Z',previousDate:i?days[i-1]:'2026-10-30',regular:true,early:false}}))}},bars:days.map((d,i)=>({...a.bars[0],sessionDateET:d,closeDecimal:i?'9.00':'10.00',fetchedAtUtc:'2026-11-05T00:00:00Z',continuity:i===1?'affected':'verified'})),actions:{...a.actions,end:days[2],days:days.map((d,i)=>({date:d,coverage:'verified',events:i===1?[{id:'div',kind:'cash_dividend',effectiveDate:d,payDate:days[2],knownAtUtc:'2026-11-01T00:00:00Z',currency:'USD',amountPerShare:'1.00'}]:[]}))}};
+ const c=config({start:days[0],end:days[2],allocations:[{id:'F',bps:10000}]});
+ const r=simulateStrategy({kind:'offline-fixture',assets:[x]},c);expect(r.points[1]).toMatchObject({cashCents:0,receivableCents:1000,valueCents:10000,dividendsPaidCents:0});expect(r.points[2]).toMatchObject({cashCents:1000,receivableCents:0,valueCents:10000,dividendsPaidCents:1000});expect(r.returnPct).toBeCloseTo(0,12);
+ const reinvest=simulateStrategy({kind:'offline-fixture',assets:[x]},{...c,dividendPolicy:'reinvest'});expect(reinvest.points[2]).toMatchObject({cashCents:100,units:[11],valueCents:10000});expect(reinvest.contributedCents).toBe(10000);
 });

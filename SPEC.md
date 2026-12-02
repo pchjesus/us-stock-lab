@@ -1,5 +1,8 @@
 # US Stock Lab 계약
 
+## BT2-B/C + AN2 릴리스 후보
+- 기존 BT1 유지, 심화 작업실 A/B·현금·비용·리밸런싱·합성 벤치마크·현재 합성 포트폴리오 복사·임시 저장/내보내기. validated raw fixture 분할(단주 차단) 및 배당락 수취권/지급일 현금·재투자만 별도 엔진 지원. TWR/XIRR/MDD/Sharpe/Sortino/Beta/Alpha 등 합성 성과 분석, 실제 공급자·세금·상폐 정산 미지원. docs/backtest/BT2_AN2_RELEASE_20261202.md 참고.
+
 ## BT2-A 범용 계산 엔진 (개발 브랜치)
 - 독립 합성/오프라인 fixture 입력, ID 기반 종목 선택·현금 비중·일시불/월납입·월/분기/연간 리밸런싱·고정 수수료/슬리피지, 정수 주·센트 계산·일별 가치/TWR/MDD. 실제 공급자·기업행위 발생 fixture·조정가 체결 차단. 기존 BT1 UI/계좌/원장과 분리. docs/backtest/BT2_A_ENGINE_20261202.md 참고.
 

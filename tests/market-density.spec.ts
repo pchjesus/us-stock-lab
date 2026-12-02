@@ -146,7 +146,7 @@ test('reduced-motion disables card and view-switch animations without hiding con
 
 test('local candidate pagination accepts bounded sizes without granting trade permissions',()=>{
  const entries=Array.from({length:1050},(_,i)=>({
-  id:'test-'+i,symbol:'D'+String(i).padStart(5,'0'),name:'Demo '+i,exchange:'TEST',cik:String(i+1).padStart(10,'0')
+  id:'test-'+i,symbol:'D'+String(i).padStart(5,'0'),name:'Demo '+i,exchange:'TEST',cik:String(i+1).padStart(10,'0'),searchable:true,tradeEligible:false
  })) as unknown as CatalogEntry[];
  const results=catalogPage(entries,'D',3,200);
  expect(results.total).toBe(1050);expect(results.entries).toHaveLength(200);

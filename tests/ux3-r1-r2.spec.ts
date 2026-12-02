@@ -54,6 +54,8 @@ test('S0-S7 fixtures remain session-only, render safely and never change synthet
    expect(over,'Horizontal overflow '+id+' @ '+width+'px').toBeLessThanOrEqual(1);
   }
   if(id==='S1'||id==='S6'){
+   await page.setViewportSize({width:390,height:844});
+   await expect(page.locator('.v1-mobile-nav')).toBeVisible();
    await page.getByLabel('데모 종목 검색').fill('NOTFOUND');
    await expect(page.getByText('검색 결과가 없어요.')).toBeVisible();
    await page.getByLabel('데모 종목 검색').fill('');
@@ -62,6 +64,8 @@ test('S0-S7 fixtures remain session-only, render safely and never change synthet
    mkdirSync('work/ux3-r1-r2/captures',{recursive:true});
    await page.setViewportSize({width:testInfo.project.name==='desktop'?1440:390,height:testInfo.project.name==='desktop'?1000:844});
    await page.screenshot({path:'work/ux3-r1-r2/captures/'+id+'-'+testInfo.project.name+'.png',fullPage:true});
+   await page.setViewportSize({width:390,height:844});
+   await page.screenshot({path:'work/ux3-r1-r2/captures/'+id+'-mobile-viewport-'+testInfo.project.name+'.png',fullPage:false});
   }
  }
  await selector.selectOption('S5');

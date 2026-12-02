@@ -1,5 +1,8 @@
 # US Stock Lab 계약
 
+## D1-D 종목 후보 탐색 (개발 브랜치)
+- 검증되지 않은 개인 로컬 후보의 거래소 필터·전체 둘러보기·안정적인 정렬/페이지를 지원한다. 후보/기존 8종목 거래 권한 및 합성 가격 불변. 실제 시총은 미제공; 별도 fixture-only 시총 계약은 동일 기준일·USD·주식 클래스·출처·결측 처리만 검증하며 UI와 분리한다. docs/market-data/D1_D_CATALOG_EXPLORER_20261202.md 참고.
+
 ## D1-B2/C 오프라인 입력·요청 관리 (개발 브랜치)
 - 명시적 fixture 기업행위 coverage, raw/조정가격 분리 및 다종목 동기 세션 입력 검증. 실제 수량·배당·수익률 계산은 미구현. fixture loader에만 TTL/LRU·single-flight·예산 선예약·제한 재시도를 제공한다. 실제 API/서버/분산 예산/권리 철회/기존 계좌 및 UI 연결 없음. docs/market-data/D1_B2_C_OFFLINE_PIPELINE_20261202.md 참고.
 

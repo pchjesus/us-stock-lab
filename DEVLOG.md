@@ -1,5 +1,8 @@
 # 개발 기록
 
+## 2026-12-02 · BT2-A 범용 계산 엔진 (개발 브랜치)
+- PR #60 P2 수정 후 Actions SUCCESS 및 Codex 0 findings. D1-D option matcher 수정 HEAD b924d5d6a68dc94e299108d9038e26182db0b4cb 위에 스택 브랜치로 범용 합성/fixture 계산 엔진, 기존 가격 adapter, 7개 테스트 및 no-deploy CI 추가. D1-D 재검증/BT2-A CI·Codex 결과 미확인. UI/계좌/실데이터/DB/main/Pages 불변.
+
 - D1-D 초기 CI #46809631088: 72 EOD 및 26/18/20 UI 비교 PASS, 신규 8 PASS/2 FAIL. 실패 로그에서 실제 option disabled 속성은 존재했으나 Playwright toBeDisabled 판정 불일치. native disabled 속성과 DOM property를 둘 다 확인하도록 테스트 수정. 재검증 대기.
 
 ## 2026-12-02 · D1-D 후보 탐색/시총 계약 (개발 브랜치)

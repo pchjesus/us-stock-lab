@@ -1,0 +1,83 @@
+name: BT2-A generic strategy engine QA (no deploy)
+on:
+  push:
+    branches: [feat/bt2-a-generic-engine-20261202]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-and-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check BT2-A change boundary
+        run: |
+          git fetch --depth=1 origin b924d5d6a68dc94e299108d9038e26182db0b4cb
+          git diff --check b924d5d6a68dc94e299108d9038e26182db0b4cb HEAD
+          git diff --name-only b924d5d6a68dc94e299108d9038e26182db0b4cb HEAD | while IFS= read -r path; do
+            case "$path" in src/backtest2/*|tests/bt2-engine.spec.ts|docs/backtest/BT2_A_ENGINE_20261202.md|SPEC.md|DEVLOG.md|.github/workflows/bt2-a-qa.yml) ;; *) echo "Unexpected path: $path"; exit 1;; esac
+          done
+      - name: Production-feature-flags build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://vveljtqmujdzkzmoncjx.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_IGTsGZshQZAE92bE0_xpYg__bOTs3GU
+          VITE_ENABLE_MANUAL_TRADING: 'false'
+          VITE_ENABLE_MARKET_FX: 'true'
+          VITE_ENABLE_TREASURY_STATS: 'true'
+      - run: npx playwright install --with-deps chromium
+      - name: Configure Chromium
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -path '*/chrome-linux64/chrome' -type f | head -n 1)
+          test -n "$CHROME"
+          echo "CHROMIUM_PATH=$CHROME" >> "$GITHUB_ENV"
+          sudo ln -sf "$CHROME" /usr/bin/chromium
+      - name: EOD offline fixture tests
+        run: npx playwright test tests/eod-core.spec.ts tests/eod-mock.spec.ts tests/eod-budget.spec.ts tests/eod-history.spec.ts tests/eod-alignment-pipeline.spec.ts --workers=2
+      - name: Approved home/holdings/analysis and restored charts PC/mobile
+        run: npx playwright test --config playwright.journey.config.ts --workers=2
+      - name: Upload visual captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-chart-main-release-captures
+          path: |
+            work/journey-v1/captures/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Previous portfolio v2 comparison regression
+        run: npx playwright test --config playwright.portfolio.config.ts --workers=2
+      - name: Previous analysis/backtest import regression
+        run: npx playwright test --config playwright.analysis.config.ts --workers=2
+      - name: Rebuild historical UI reference for existing baseline regression
+        run: VITE_UI_REFERENCE=1 npm run build
+        env:
+          VITE_SUPABASE_URL: https://vveljtqmujdzkzmoncjx.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_IGTsGZshQZAE92bE0_xpYg__bOTs3GU
+          VITE_ENABLE_MANUAL_TRADING: 'false'
+          VITE_ENABLE_MARKET_FX: 'true'
+          VITE_ENABLE_TREASURY_STATS: 'true'
+      - name: D1-D catalog and market cap tests
+        run: npx playwright test tests/d1-catalog-market-cap.spec.ts --workers=2
+      - name: BT2-A strategy engine tests
+        run: npx playwright test tests/bt2-engine.spec.ts --workers=2
+      - name: Original entire UI regression
+        run: npm test -- --workers=2
+      - name: Auth regression (historical UI reference in dev server)
+        run: npm run test:auth -- --workers=2
+        env:
+          VITE_UI_REFERENCE: '1'
+      - name: Release regression
+        run: npx playwright test --config playwright.release.config.ts --workers=1
+        env:
+          VITE_UI_REFERENCE: '1'
+      - name: UX0 regression
+        run: npm run test:ux0 -- --workers=2
+        env:
+          VITE_UI_REFERENCE: '1'

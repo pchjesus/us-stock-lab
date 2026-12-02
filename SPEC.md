@@ -1,6 +1,7 @@
 # US Stock Lab 계약
 
 ## UX3-R0 대규모 UI 개편 계획 (아직 UI 미구현)
+- **추가 확정 요구**: R1~R6에 독립 UI용 가상 데이터 시연 모드를 포함한다. 고정 시드 S0~S7(빈/보유/다량/현금/손실/백테스팅/시장/오류), 읽기 전용 개발 Preview·명시적 데모 라벨·시나리오 선택기, 실제 계좌·원장·localStorage/IndexedDB·Supabase·학습 진도 비변경, PC/모바일·해제/재진입 QA 필수. 상세: [UX3 마스터플랜](docs/design/UX3_GLOBAL_REDESIGN_MASTERPLAN_20261202.md#4a-ux3-데모-데이터--화면-시연-모드--신규-확정-요구). 아직 데모 UI/fixture 구현 전.
 - 백테스팅 기능 확장은 동결하고 기본 전략 구성·실행·결과 중심의 단일 입구로 UX 정리, 심화 A/B·AN2 지표는 선택형 공개. 홈/시장/포트폴리오/분석실/학습의 고유 역할 및 필요한 그래프 유지. 재사용 디자인 토큰, 모바일/접근성, CSS 범위, 사용자 승인+CI+Codex+실물 화면 확인 게이트를 [UX3 마스터플랜](docs/design/UX3_GLOBAL_REDESIGN_MASTERPLAN_20261202.md)에 기록. 실데이터/원장/금융 로직 변경 금지.
 
 ## BT2-B/C + AN2 릴리스 후보

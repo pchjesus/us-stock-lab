@@ -65,6 +65,8 @@ export class FixtureHistoryPipeline {
      if(h.status==='blocked')return {status:'blocked',reason:h.reason};
      if(h.status==='complete'){
       const now=this.time();
+      // A loader can finish after another entry expires: purge before evicting live LRU.
+      for(const [k,v] of this.cache)if(v.expires<=now)this.cache.delete(k);
       while(this.cache.size>=o.maxEntries){const oldest=this.cache.keys().next();if(oldest.done)break;this.cache.delete(oldest.value)}
       this.cache.set(key,{expires:now+o.ttlMs,history:structuredClone(h)});
      }

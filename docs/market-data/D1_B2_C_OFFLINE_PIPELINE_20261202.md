@@ -19,3 +19,6 @@
 - tests/eod-alignment-pipeline.spec.ts: 명시적 이벤트/상폐/다종목 검증, 중복/TTL/LRU/캐시 복제, 재시도/예산/시간/오류 처리 fixture.
 - 기존 EOD/역사 테스트 및 승인 UI PC/mobile, 과거 UI reference, Auth/Release/UX0를 독립 no-deploy CI에서 실행한다. Codex 코드 리뷰는 별도 요청. 실제 PASS는 실행 기록 확인 후만 기록.
 - D1-D는 종목 목록/시가총액 출처 계약 및 탐색 규모 검증. D1-E는 계약 권한 확보 및 서버 안전성 이후. BT2는 검증된 입력에서 실행 및 총수익률 정책 구현. 이번 오프라인 모듈은 기존 합성 백테스트에 연결하지 않는다.
+
+## Codex P2 수정
+- PR #60: 지연 loader가 끝난 시점에 만료 캐시를 먼저 제거해 유효한 LRU 항목의 부당한 퇴출 방지. 예산 3회 소진 시에도 유효 B가 반환되는 재현 테스트 추가. 새 CI/Codex 결과 미확인.

@@ -82,3 +82,18 @@ test('separate as-of keys, inflight bound, and clock rollback',async()=>{
  expect(calls).toBe(1);release!({kind:'ok',bars:a.bars});await pending;q.setNow(999);
  expect((await q.p.get(a.request)).status).toBe('error');
 });
+
+test('delayed loader purges expired entries before evicting a live LRU entry',async()=>{
+ const a=asset(),b=asset('fixture-2'),c=asset('fixture-3');let calls=0;
+ let release:((r:FixtureReply)=>void)|undefined;
+ const scope={provider:'fixture',plan:'test',credentialScope:'offline'};
+ const {p,setNow}=setup(async r=>{calls++;if(r.identity.instrumentId===c.request.identity.instrumentId)return new Promise<FixtureReply>(resolve=>{release=resolve});return {kind:'ok',bars:asset(r.identity.instrumentId).bars}},{budget:new Budget(scope,[{durationMs:60000,anchorMs:0,requests:3}])});
+ expect((await p.get(a.request)).status).toBe('complete');
+ setNow(1050);expect((await p.get(b.request)).status).toBe('complete');
+ setNow(1090);await p.get(a.request);
+ const pending=p.get(c.request);await Promise.resolve();
+ expect(calls).toBe(3);setNow(1110);release!({kind:'ok',bars:c.bars});
+ expect((await pending).status).toBe('complete');
+ const live=await p.get(b.request);expect(live.status).toBe('complete');if(live.status==='complete')expect(live.fromCache).toBe(true);
+ expect(await p.get(a.request)).toEqual({status:'blocked',reason:'requests_limit'});expect(calls).toBe(3);
+});

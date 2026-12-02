@@ -16,7 +16,7 @@ function download(name:string,body:string,type:string){const url=URL.createObjec
 type Output={result:StrategyResult;analysis:ReturnType<typeof strategyMetrics>};
 /** Unlike trade price parsing, strategy fee and monthly contribution may be zero. */
 function nonnegativeCents(s:string):number{
- if(!/^\\d+(?:\\.\\d{1,2})?$/.test(s))throw Error('금액은 0 이상의 센트 단위 숫자여야 합니다.');
+ if(!/^\d+(?:\.\d{1,2})?$/.test(s))throw Error('금액은 0 이상의 센트 단위 숫자여야 합니다.');
  const [whole,decimal='']=s.split('.');
  const cents=BigInt(whole)*100n+BigInt(decimal.padEnd(2,'0'));
  if(cents>BigInt(Number.MAX_SAFE_INTEGER))throw Error('금액 범위 초과');

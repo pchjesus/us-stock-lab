@@ -140,6 +140,9 @@ export function UX3Backtest({view,manual,demo=false}:{view:AccountView;manual:bo
      <dl className="bt2-metrics">{Object.entries(output.analysis.metrics).map(([key,m])=><div key={key}><dt>{metricNames[key]??key}</dt><dd>{m.value===null?'미제공':percentageMetrics.has(key)?pct(m.value):m.value.toFixed(3)}</dd>{m.value===null&&<small>{m.reason}</small>}</div>)}</dl>
      <p>각 지표는 합성 시계열에 기반합니다. 짧은 기간의 연환산 결과는 미래 성과 예측이 아닙니다.</p>
      <div className="ux3-bt-actions"><button type="button" disabled={demo} onClick={exportResult}>계산 결과 CSV</button><button type="button" disabled={demo} onClick={()=>download('synthetic-strategy-'+(active?'B':'A')+'.json',JSON.stringify({source:'existing-synthetic',form},null,2),'application/json')}>설정 JSON</button></div>
+     <details><summary>가상 매매 내역 ({output.result.trades.length}건)</summary>
+      <div className="pa-table-wrap" tabIndex={0} role="region" aria-label="UX3 가상 전략 매매 내역"><table><thead><tr><th scope="col">날짜</th><th scope="col">종목</th><th scope="col">구분</th><th scope="col">수량</th><th scope="col">체결가</th><th scope="col">수수료</th></tr></thead><tbody>{output.result.trades.map((trade,i)=><tr key={i}><td>{trade.date}</td><td>{trade.id}</td><td>{trade.side==='buy'?'매수':'매도'}</td><td>{trade.shares}</td><td>{usd(trade.executionCents)}</td><td>{usd(trade.feeCents)}</td></tr>)}</tbody></table></div>
+     </details>
     </details>}
    </section>
   </div>

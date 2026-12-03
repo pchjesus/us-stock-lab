@@ -29,3 +29,25 @@ export function runBacktest(c:BacktestConfig):BacktestResult {
  return {points,contributed,cash,value:previous,returnPct:index-1,mdd,first:dates[first],last:dates[last]};
 }
 export function copyAccountWeights(view:AccountView):number[]{if(view.error||!view.loaded)throw Error('가상계좌를 정상적으로 불러온 후 복사할 수 있습니다.');const rows=buildAnalysis(view.loaded.account,view.prices).rows;const values=[...symbols.map(s=>rows.find(r=>r.id===s)?.value??0),rows.find(r=>r.id==='cash')!.value];if(values.every(v=>v===0))throw Error('총자산이 0인 계좌의 비중은 복사할 수 없습니다.');if(values.slice(0,-1).every(v=>v===0))throw Error('현재 계좌는 현금만 보유하고 있습니다. 백테스트할 종목 비중을 직접 입력하세요.');return initialBasisPoints(values)}
+
+/** Rehydrate a read-only backtest preset from the current SYNTHETIC account.
+ * This is a present-day allocation/total-capital snapshot, NOT historical
+ * holdings, historical price data, or a recreation of past trades. */
+export interface PortfolioBacktestPreset {
+ weights:number[];
+ initialCents:number;
+ securities:number;
+ importedSymbols:string[];
+ source:'synthetic-current-account';
+}
+export function importPortfolioPreset(view:AccountView,{manual=false}:{manual?:boolean}={}):PortfolioBacktestPreset {
+ if(manual)throw Error('현재 수기 계좌는 별도 원장을 사용해 가져올 수 없어. 합성 계좌로 전환해 다시 시도해.');
+ if(view.userId===undefined)throw Error('인증 상태 확인 후 내 포트폴리오를 가져올 수 있어.');
+ if(view.error||!view.loaded)throw Error('가상계좌를 정상적으로 불러온 후 가져올 수 있어.');
+ const data=buildAnalysis(view.loaded.account,view.prices);
+ const initialCents=data.summary.total;
+ if(!Number.isSafeInteger(initialCents)||initialCents<=0)throw Error('평가액이 양수인 포트폴리오만 가져올 수 있어.');
+ const weights=copyAccountWeights(view);
+ const importedSymbols=data.rows.filter(r=>r.id!=='cash'&&r.value>0).map(r=>r.id);
+ return {weights,initialCents,securities:importedSymbols.length,importedSymbols,source:'synthetic-current-account'};
+}
